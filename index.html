@@ -260,6 +260,21 @@
       border-color: var(--brand);
     }
 
+    /* Chart Styles */
+    .chart-container {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 180px;
+      overflow: visible;
+    }
+
     /* ================= FIXED TIMER DOCK (BOTTOM) ================= */
     .timer-dock {
       position: fixed;
@@ -434,24 +449,16 @@
     <div id="tab-workout-view">
       <!-- Wybór planu -->
       <div id="plan-selection-section">
-        <div style="font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">
-          Wybierz plan na dziś
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <div style="font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+            Plany treningowe
+          </div>
+          <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px;" onclick="openNewPlanModal()">
+            + Nowy plan
+          </button>
         </div>
-        <div class="plan-grid">
-          <div class="plan-card plan-a" onclick="startNewWorkout('A')">
-            <div>
-              <div class="plan-title">FBW A</div>
-              <div class="plan-desc">Goblet, Klatka, Wyciąg, Barki, Gryf EZ, Allahy</div>
-            </div>
-            <div style="margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--brand);">Start &rarr;</div>
-          </div>
-          <div class="plan-card plan-b" onclick="startNewWorkout('B')">
-            <div>
-              <div class="plan-title">FBW B</div>
-              <div class="plan-desc">RDL hantle, Skos 30°, Wiosłowanie, OHP, Młotki, Drążek</div>
-            </div>
-            <div style="margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--sky);">Start &rarr;</div>
-          </div>
+        <div class="plan-grid" id="plan-grid-list">
+          <!-- Generowane dynamicznie -->
         </div>
       </div>
 
@@ -459,7 +466,7 @@
       <div id="active-session-section" style="display: none;">
         <div class="card" style="border-color: var(--brand); margin-bottom: 12px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <div style="font-size: 16px; font-weight: 700;" id="active-plan-title">Trening FBW A</div>
+            <div style="font-size: 16px; font-weight: 700;" id="active-plan-title">Trening</div>
             <div style="display: flex; gap: 6px;">
               <button class="btn btn-danger" style="padding: 6px 10px; font-size: 12px;" onclick="cancelWorkout()">Anuluj</button>
               <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="finishWorkout()">Zakończ</button>
@@ -467,12 +474,16 @@
           </div>
           <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
             <div>Tonaż: <span id="active-tonnage" style="color: var(--brand); font-weight: 700;">0 kg</span></div>
-            <div>Postęp: <span id="active-progress" style="font-weight: 700; color: #fff;">0/18</span></div>
+            <div>Postęp: <span id="active-progress" style="font-weight: 700; color: #fff;">0/0</span></div>
           </div>
         </div>
 
         <!-- Lista ćwiczeń generowana dynamicznie -->
         <div id="exercises-list"></div>
+
+        <button class="btn btn-secondary" style="width: 100%; padding: 12px; margin-bottom: 24px;" onclick="openAddExerciseModal()">
+          + Dodaj nowe ćwiczenie do tej sesji
+        </button>
       </div>
     </div>
 
@@ -494,70 +505,81 @@
           </div>
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: var(--elevated-bg); padding: 8px 12px; border-radius: 10px;">
-          <span style="font-size: 12px; color: var(--text-muted);">Średnie tempo:</span>
-          <span id="calculated-pace" style="font-size: 14px; font-weight: 700; color: var(--amber);">6:00 min/km</span>
-        </div>
-
-        <button class="btn btn-warning" style="width: 100%; padding: 10px;" onclick="saveRunningSession()">
-          Zapisz bieg
-        </button>
-      </div>
-
-      <div style="font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">
-        Historia biegów
-      </div>
-      <div id="runs-history-list"></div>
-    </div>
-
-    <!-- TAB 3: HISTORY (HISTORIA TRENINGÓW) -->
+    <!-- TAB 3: HISTORY (HISTORIA TRENINGÓW I WYKRESY) -->
     <div id="tab-history-view" style="display: none;">
+      <!-- Sekcja wykresów postępu -->
+      <div class="chart-container">
+        <div style="font-size: 14px; font-weight: 700; margin-bottom: 4px;">Postęp tonażu (Objętość kg)</div>
+        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">Łączny podniesiony ciężar na ostatnich treningach</div>
+        <div id="tonnage-chart-wrapper"></div>
+      </div>
+
+      <div class="chart-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <div style="font-size: 14px; font-weight: 700;">Progres ćwiczenia (Maks. kg)</div>
+        </div>
+        <select id="chart-exercise-select" class="set-input" style="margin-bottom: 12px; text-align: left; padding: 6px;" onchange="renderExerciseChart()">
+          <!-- Opcje ćwiczeń generowane w JS -->
+        </select>
+        <div id="exercise-chart-wrapper"></div>
+      </div>
+
       <div style="font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">
         Zrealizowane treningi
       </div>
       <div id="workouts-history-list"></div>
     </div>
   </div>
-
-  <!-- FIXED REST TIMER DOCK (BOTTOM) -->
-  <div class="timer-dock">
-    <div class="timer-top-row">
-      <div class="timer-info">
-        <div class="timer-display" id="dock-timer-digits">01:30</div>
-        <div class="timer-ex-name" id="dock-timer-label">Przerwa między seriami</div>
+  <!-- MODAL: ADD EXERCISE -->
+  <div class="modal-backdrop" id="add-exercise-modal" onclick="if(event.target === this) closeAddExerciseModal()">
+    <div class="modal-content">
+      <div style="font-size: 16px; font-weight: 700; margin-bottom: 12px;">Dodaj nowe ćwiczenie</div>
+      <div style="margin-bottom: 10px;">
+        <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Nazwa ćwiczenia</label>
+        <input type="text" id="new-ex-name" class="set-input" placeholder="np. Wznosy w opadzie tułowia" style="text-align: left;" />
       </div>
-      <div class="timer-main-controls">
-        <button id="btn-timer-toggle" class="btn btn-primary timer-btn" onclick="toggleTimer()">Start</button>
-        <button class="btn btn-secondary timer-btn" onclick="resetTimer()">Zeruj</button>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+        <div>
+          <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Przerwa (sekundy)</label>
+          <input type="number" id="new-ex-rest" class="set-input" value="60" step="15" />
+        </div>
+        <div>
+          <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Liczba serii</label>
+          <input type="number" id="new-ex-sets" class="set-input" value="3" min="1" max="10" />
+        </div>
       </div>
-    </div>
-    <div class="timer-sub-row">
-      <div class="quick-adj-group">
-        <button class="quick-btn" onclick="adjustTimer(-15)">-15s</button>
-        <button class="quick-btn" onclick="adjustTimer(15)">+15s</button>
-        <button class="quick-btn" onclick="adjustTimer(30)">+30s</button>
+      <div style="margin-bottom: 16px;">
+        <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Docelowe powtórzenia (notatka)</label>
+        <input type="text" id="new-ex-target" class="set-input" value="10-12 powt." style="text-align: left;" />
       </div>
-      <label class="toggle-label">
-        <input type="checkbox" id="autostart-toggle" onchange="toggleAutoStart(this.checked)" style="accent-color: var(--brand);" />
-        <span>Autostart</span>
-      </label>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-secondary" style="flex: 1; padding: 10px;" onclick="closeAddExerciseModal()">Anuluj</button>
+        <button class="btn btn-primary" style="flex: 1; padding: 10px;" onclick="confirmAddExercise()">Dodaj</button>
+      </div>
     </div>
   </div>
 
-  <!-- BOTTOM NAVIGATION TAB BAR -->
-  <div class="tab-bar">
-    <button class="tab-btn active" id="tab-btn-workout" onclick="switchTab('workout')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 5v14M18 5v14M2 9v6M22 9v6M6 12h12"/></svg>
-      <span>Trening</span>
-    </button>
-    <button class="tab-btn" id="tab-btn-running" onclick="switchTab('running')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><path d="m19 22-4-6 2-4-5-3-2 3v7"/><path d="m9 17-3 5"/></svg>
-      <span>Bieganie</span>
-    </button>
-    <button class="tab-btn" id="tab-btn-history" onclick="switchTab('history')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-      <span>Historia</span>
-    </button>
+  <!-- MODAL: CREATE PLAN -->
+  <div class="modal-backdrop" id="new-plan-modal" onclick="if(event.target === this) closeNewPlanModal()">
+    <div class="modal-content">
+      <div style="font-size: 16px; font-weight: 700; margin-bottom: 12px;">Stwórz nowy plan treningowy</div>
+      <div style="margin-bottom: 10px;">
+        <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Klucz/ID (np. C, Push, Nogi)</label>
+        <input type="text" id="custom-plan-key" class="set-input" placeholder="C" style="text-align: left;" />
+      </div>
+      <div style="margin-bottom: 10px;">
+        <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Pełna nazwa planu</label>
+        <input type="text" id="custom-plan-name" class="set-input" placeholder="Trening FBW C" style="text-align: left;" />
+      </div>
+      <div style="margin-bottom: 16px;">
+        <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Krótki opis / partie mięśniowe</label>
+        <input type="text" id="custom-plan-desc" class="set-input" placeholder="Wykroki, Dipy, Podciąganie..." style="text-align: left;" />
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-secondary" style="flex: 1; padding: 10px;" onclick="closeNewPlanModal()">Anuluj</button>
+        <button class="btn btn-primary" style="flex: 1; padding: 10px;" onclick="confirmCreatePlan()">Stwórz plan</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL: SETTINGS & BACKUP -->
@@ -582,35 +604,37 @@
 
   <script>
     /* ===================================================
-       1. DEKLARACJA PLANÓW FBW
+       1. DEKLARACJA PLANÓW FBW (ZAPISYWANE W STATE)
        =================================================== */
-    const WORKOUT_PLANS = {
+    const DEFAULT_PLANS = {
       'A': {
         title: 'Trening FBW A',
+        desc: 'Goblet, Klatka, Wyciąg, Barki, Gryf EZ, Allahy',
         exercises: [
-          { name: '1. Goblet Squat (hantel)', rest: 90, sets: 3, target: '8-10 powt.' },
-          { name: '2. Wyciskanie hantli na ławce poziomej', rest: 90, sets: 3, target: '8-10 powt.' },
-          { name: '3. Ściąganie drążka wyciągu do klatki', rest: 90, sets: 3, target: '10-12 powt.' },
-          { name: '4. Wznosy hantli bokiem', rest: 60, sets: 3, target: '12-15 powt.' },
-          { name: '5. Uginanie ramion ze sztangą EZ', rest: 60, sets: 3, target: '8-10 powt.' },
-          { name: '6. Allahy (spięcia na kolanach)', rest: 60, sets: 3, target: '12-15 powt.' }
+          { name: 'Goblet Squat (hantel)', rest: 90, sets: 3, target: '8-10 powt.' },
+          { name: 'Wyciskanie hantli na ławce poziomej', rest: 90, sets: 3, target: '8-10 powt.' },
+          { name: 'Ściąganie drążka wyciągu do klatki', rest: 90, sets: 3, target: '10-12 powt.' },
+          { name: 'Wznosy hantli bokiem', rest: 60, sets: 3, target: '12-15 powt.' },
+          { name: 'Uginanie ramion ze sztangą EZ', rest: 60, sets: 3, target: '8-10 powt.' },
+          { name: 'Allahy (spięcia na kolanach)', rest: 60, sets: 3, target: '12-15 powt.' }
         ]
       },
       'B': {
         title: 'Trening FBW B',
+        desc: 'RDL hantle, Skos 30°, Wiosłowanie, OHP, Młotki, Drążek',
         exercises: [
-          { name: '1. Rumuński martwy ciąg z hantlami (RDL)', rest: 90, sets: 3, target: '8-10 powt.' },
-          { name: '2. Wyciskanie hantli na skosie 30°', rest: 90, sets: 3, target: '8-10 powt.' },
-          { name: '3. Wiosłowanie hantlem w oparciu', rest: 75, sets: 3, target: '10-12 / str.' },
-          { name: '4. Wyciskanie hantli nad głowę (OHP)', rest: 90, sets: 3, target: '8-10 powt.' },
-          { name: '5. Uginanie hantli (młotki)', rest: 60, sets: 3, target: '10-12 powt.' },
-          { name: '6. Wznosy nóg w zwisie', rest: 60, sets: 3, target: '10-12 powt.' }
+          { name: 'Rumuński martwy ciąg z hantlami (RDL)', rest: 90, sets: 3, target: '8-10 powt.' },
+          { name: 'Wyciskanie hantli na skosie 30°', rest: 90, sets: 3, target: '8-10 powt.' },
+          { name: 'Wiosłowanie hantlem w oparciu', rest: 75, sets: 3, target: '10-12 / str.' },
+          { name: 'Wyciskanie hantli nad głowę (OHP)', rest: 90, sets: 3, target: '8-10 powt.' },
+          { name: 'Uginanie hantli (młotki)', rest: 60, sets: 3, target: '10-12 powt.' },
+          { name: 'Wznosy nóg w zwisie', rest: 60, sets: 3, target: '10-12 powt.' }
         ]
       }
     };
 
     /* ===================================================
-       2. SYNTEZA DŹWIĘKU DLA SAFARI / IOS
+       2. SYNTEZA DŹWIĘKU DLA SŁUCHAWEK / SAFARI IOS
        =================================================== */
     let audioCtx = null;
     function unlockAudioIOS() {
@@ -618,7 +642,6 @@
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (AudioContext) {
           audioCtx = new AudioContext();
-          // Cichy bufor zapobiega uśpieniu AudioContext w Safari
           const buffer = audioCtx.createBuffer(1, 1, 22050);
           const src = audioCtx.createBufferSource();
           src.buffer = buffer;
@@ -637,15 +660,20 @@
       try {
         unlockAudioIOS();
         if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.frequency.setValueAtTime(800, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.4);
+        const now = audioCtx.currentTime;
+        // Podwójny czytelny gong słyszalny w słuchawkach (880Hz -> 1046Hz)
+        [880, 1046].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + (idx * 0.16));
+          gain.gain.setValueAtTime(0.35, now + (idx * 0.16));
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (idx * 0.16) + 0.25);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + (idx * 0.16));
+          osc.stop(now + (idx * 0.16) + 0.26);
+        });
       } catch(e) {}
     }
 
@@ -653,6 +681,7 @@
        3. STAN APLIKACJI & LOCAL STORAGE
        =================================================== */
     let state = {
+      plans: JSON.parse(JSON.stringify(DEFAULT_PLANS)),
       activeWorkout: null,
       history: [],
       runs: [],
@@ -661,28 +690,33 @@
 
     function loadState() {
       try {
-        const saved = localStorage.getItem('fbw_tracker_safari_v1');
+        const saved = localStorage.getItem('fbw_tracker_safari_v2');
         if (saved) {
           const parsed = JSON.parse(saved);
           state = Object.assign(state, parsed);
+          if (!state.plans || Object.keys(state.plans).length === 0) {
+            state.plans = JSON.parse(JSON.stringify(DEFAULT_PLANS));
+          }
         }
       } catch(e) {}
       document.getElementById('autostart-toggle').checked = !!state.autoStartTimer;
+      renderPlansGrid();
       if (state.activeWorkout) {
         renderActiveWorkout();
       }
       renderRunsList();
       renderHistoryList();
+      renderCharts();
     }
 
     function saveState() {
       try {
-        localStorage.setItem('fbw_tracker_safari_v1', JSON.stringify(state));
+        localStorage.setItem('fbw_tracker_safari_v2', JSON.stringify(state));
       } catch(e) {}
     }
 
     /* ===================================================
-       4. REST TIMER (PEŁNA KONTROLA MANUALNA)
+       4. REST TIMER (PEŁNA KONTROLA)
        =================================================== */
     let timerInterval = null;
     let timerRemaining = 90;
@@ -733,11 +767,8 @@
     }
 
     function toggleTimer() {
-      if (timerIsRunning) {
-        pauseTimer();
-      } else {
-        startTimer();
-      }
+      if (timerIsRunning) pauseTimer();
+      else startTimer();
     }
 
     function resetTimer() {
@@ -757,9 +788,7 @@
       timerRemaining = seconds;
       document.getElementById('dock-timer-label').innerText = exName;
       updateTimerUI();
-      if (state.autoStartTimer) {
-        startTimer();
-      }
+      if (state.autoStartTimer) startTimer();
     }
 
     function toggleAutoStart(val) {
@@ -768,7 +797,119 @@
     }
 
     /* ===================================================
-       5. LOGIKA TRENINGU SIŁOWEGO
+       5. ZARZĄDZANIE PLANAMI I ĆWICZENIAMI
+       =================================================== */
+    function renderPlansGrid() {
+      const grid = document.getElementById('plan-grid-list');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      Object.keys(state.plans).forEach(key => {
+        const plan = state.plans[key];
+        const card = document.createElement('div');
+        card.className = `plan-card ${key === 'A' ? 'plan-a' : 'plan-b'}`;
+        card.innerHTML = `
+          <div>
+            <div class="plan-title">${plan.title}</div>
+            <div class="plan-desc">${plan.desc || (plan.exercises.length + ' ćwiczeń')}</div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+            <span style="font-size: 12px; font-weight: 700; color: var(--brand);">Start &rarr;</span>
+            <span style="font-size: 11px; color: var(--text-muted);">${plan.exercises.length} ćw.</span>
+          </div>
+        `;
+        card.onclick = () => startNewWorkout(key);
+        grid.appendChild(card);
+      });
+    }
+
+    function openNewPlanModal() {
+      document.getElementById('new-plan-modal').style.display = 'flex';
+    }
+    function closeNewPlanModal() {
+      document.getElementById('new-plan-modal').style.display = 'none';
+    }
+
+    function confirmCreatePlan() {
+      const key = (document.getElementById('custom-plan-key').value || '').trim().toUpperCase();
+      const name = (document.getElementById('custom-plan-name').value || '').trim();
+      const desc = (document.getElementById('custom-plan-desc').value || '').trim();
+
+      if (!key || !name) return alert('Wpisz nazwę i identyfikator planu!');
+      if (state.plans[key]) return alert('Plan o takim ID już istnieje!');
+
+      state.plans[key] = {
+        title: name,
+        desc: desc,
+        exercises: []
+      };
+
+      saveState();
+      renderPlansGrid();
+      closeNewPlanModal();
+      document.getElementById('custom-plan-key').value = '';
+      document.getElementById('custom-plan-name').value = '';
+      document.getElementById('custom-plan-desc').value = '';
+    }
+
+    function openAddExerciseModal() {
+      document.getElementById('add-exercise-modal').style.display = 'flex';
+    }
+    function closeAddExerciseModal() {
+      document.getElementById('add-exercise-modal').style.display = 'none';
+    }
+
+    function confirmAddExercise() {
+      const name = (document.getElementById('new-ex-name').value || '').trim();
+      const rest = parseInt(document.getElementById('new-ex-rest').value) || 60;
+      const setsCount = parseInt(document.getElementById('new-ex-sets').value) || 3;
+      const target = (document.getElementById('new-ex-target').value || '').trim() || '10-12 powt.';
+
+      if (!name) return alert('Podaj nazwę ćwiczenia!');
+
+      const newSets = [];
+      for (let i = 0; i < setsCount; i++) {
+        newSets.push({
+          setNum: i + 1,
+          weight: '',
+          reps: '',
+          completed: false,
+          prevNote: null
+        });
+      }
+
+      const exerciseData = {
+        name: name,
+        rest: rest,
+        target: target,
+        sets: newSets
+      };
+
+      if (state.activeWorkout) {
+        state.activeWorkout.exercises.push(exerciseData);
+        // Opcjonalnie zaktualizuj też wzorzec planu
+        const planKey = state.activeWorkout.planKey;
+        if (state.plans[planKey]) {
+          const exists = state.plans[planKey].exercises.some(e => e.name === name);
+          if (!exists) {
+            state.plans[planKey].exercises.push({
+              name: name,
+              rest: rest,
+              sets: setsCount,
+              target: target
+            });
+          }
+        }
+        saveState();
+        renderActiveWorkout();
+      }
+
+      document.getElementById('new-ex-name').value = '';
+      closeAddExerciseModal();
+    }
+
+    /* ===================================================
+       6. LOGIKA TRENINGU
        =================================================== */
     function getLastWorkoutExerciseSets(exName) {
       for (const w of state.history) {
@@ -779,13 +920,13 @@
     }
 
     function startNewWorkout(planKey) {
-      const plan = WORKOUT_PLANS[planKey];
+      const plan = state.plans[planKey];
       if (!plan) return;
 
-      const exercises = plan.exercises.map(item => {
+      const exercises = (plan.exercises || []).map(item => {
         const lastSets = getLastWorkoutExerciseSets(item.name);
         const sets = [];
-        for (let i = 0; i < item.sets; i++) {
+        for (let i = 0; i < (item.sets || 3); i++) {
           const prev = lastSets && lastSets[i] ? lastSets[i] : null;
           sets.push({
             setNum: i + 1,
@@ -797,8 +938,8 @@
         }
         return {
           name: item.name,
-          rest: item.rest,
-          target: item.target,
+          rest: item.rest || 60,
+          target: item.target || '10-12 powt.',
           sets: sets
         };
       });
@@ -873,13 +1014,13 @@
           exCard.appendChild(setRow);
         });
 
-        // Przycisk dodania dodatkowej serii
-        const addBtn = document.createElement('button');
-        addBtn.className = 'btn btn-secondary';
-        addBtn.style.cssText = 'width: 100%; margin-top: 8px; padding: 6px; font-size: 12px;';
-        addBtn.innerText = '+ Dodaj serię';
-        addBtn.onclick = () => addSet(exIndex);
-        exCard.appendChild(addBtn);
+        const btnRow = document.createElement('div');
+        btnRow.style.cssText = 'display: flex; gap: 8px; margin-top: 8px;';
+        btnRow.innerHTML = `
+          <button class="btn btn-secondary" style="flex: 1; padding: 6px; font-size: 12px;" onclick="addSet(${exIndex})">+ Seria</button>
+          <button class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="removeExercise(${exIndex})" title="Usuń to ćwiczenie">Usuń ćw.</button>
+        `;
+        exCard.appendChild(btnRow);
 
         container.appendChild(exCard);
       });
@@ -892,7 +1033,6 @@
       if (!state.activeWorkout) return;
       state.activeWorkout.exercises[exIndex].sets[setIndex][field] = value;
       saveState();
-      // Aktualizuj tonaż bez przeładowywania DOM
       let totalTonnage = 0;
       state.activeWorkout.exercises.forEach(e => {
         e.sets.forEach(s => {
@@ -909,13 +1049,8 @@
       set.completed = !set.completed;
 
       if (set.completed) {
-        if (!set.weight && set.prevNote) {
-          set.weight = parseFloat(set.prevNote) || '';
-        }
-        if (!set.reps) {
-          set.reps = 10;
-        }
-        // Ustaw timer dla tego ćwiczenia
+        if (!set.weight && set.prevNote) set.weight = parseFloat(set.prevNote) || '';
+        if (!set.reps) set.reps = 10;
         configureTimerForExercise(ex.rest, ex.name);
       }
 
@@ -938,6 +1073,14 @@
       renderActiveWorkout();
     }
 
+    function removeExercise(exIndex) {
+      if (!state.activeWorkout) return;
+      if (!confirm('Usunąć to ćwiczenie z bieżącego treningu?')) return;
+      state.activeWorkout.exercises.splice(exIndex, 1);
+      saveState();
+      renderActiveWorkout();
+    }
+
     function finishWorkout() {
       if (!state.activeWorkout) return;
       state.history.unshift(state.activeWorkout);
@@ -945,76 +1088,28 @@
       saveState();
       renderActiveWorkout();
       renderHistoryList();
+      renderCharts();
       switchTab('history');
     }
 
     function cancelWorkout() {
-      if (!confirm("Czy na pewno anulować bieżący trening?")) return;
+      if (!confirm('Czy na pewno anulować bieżący trening?')) return;
       state.activeWorkout = null;
       saveState();
       renderActiveWorkout();
     }
 
     /* ===================================================
-       6. LOGIKA BIEGANIA (CARDIO)
+       7. HISTORIA TRENINGÓW & USUWANIE
        =================================================== */
-    function calculatePace() {
-      const dist = parseFloat(document.getElementById('run-dist').value) || 0;
-      const min = parseInt(document.getElementById('run-min').value) || 0;
-      const sec = parseInt(document.getElementById('run-sec').value) || 0;
-      const totalSec = (min * 60) + sec;
-      const badge = document.getElementById('calculated-pace');
-      if (dist > 0 && totalSec > 0) {
-        const paceSec = totalSec / dist;
-        const pM = Math.floor(paceSec / 60);
-        const pS = Math.round(paceSec % 60);
-        badge.innerText = `${pM}:${pS < 10 ? '0' : ''}${pS} min/km`;
-      } else {
-        badge.innerText = '— min/km';
-      }
-    }
-
-    function saveRunningSession() {
-      const dist = parseFloat(document.getElementById('run-dist').value) || 0;
-      const min = parseInt(document.getElementById('run-min').value) || 0;
-      const sec = parseInt(document.getElementById('run-sec').value) || 0;
-      if (dist <= 0) return alert("Podaj dystans biegu!");
-
-      const paceText = document.getElementById('calculated-pace').innerText;
-      state.runs.unshift({
-        id: 'run_' + Date.now(),
-        date: new Date().toLocaleDateString('pl-PL'),
-        dist: dist,
-        time: `${min}m ${sec < 10 ? '0' : ''}${sec}s`,
-        pace: paceText
-      });
-
+    function deleteWorkout(workoutId) {
+      if (!confirm('Czy na pewno chcesz usunąć ten trening z historii?')) return;
+      state.history = state.history.filter(w => w.id !== workoutId);
       saveState();
-      renderRunsList();
-      alert("Bieg został zapisany!");
+      renderHistoryList();
+      renderCharts();
     }
 
-    function renderRunsList() {
-      const list = document.getElementById('runs-history-list');
-      if (!list) return;
-      if (state.runs.length === 0) {
-        list.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">Brak zapisanych biegów.</div>';
-        return;
-      }
-      list.innerHTML = state.runs.map(r => `
-        <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; margin-bottom: 8px;">
-          <div>
-            <div style="font-size: 14px; font-weight: 700; color: var(--amber);">${r.dist} km <span style="font-size: 12px; color: #fff;">(${r.time})</span></div>
-            <div style="font-size: 11px; color: var(--text-muted);">${r.date}</div>
-          </div>
-          <div style="font-size: 13px; font-weight: 700; color: var(--text-muted);">${r.pace}</div>
-        </div>
-      `).join('');
-    }
-
-    /* ===================================================
-       7. HISTORIA TRENINGÓW SIŁOWYCH
-       =================================================== */
     function renderHistoryList() {
       const list = document.getElementById('workouts-history-list');
       if (!list) return;
@@ -1037,9 +1132,14 @@
 
         return `
           <div class="card" style="margin-bottom: 10px;">
-            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
-              <span style="font-size: 14px; font-weight: 700;">${w.title}</span>
-              <span style="font-size: 11px; color: var(--text-muted);">${w.date}</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <div>
+                <span style="font-size: 14px; font-weight: 700;">${w.title}</span>
+                <span style="font-size: 11px; color: var(--text-muted); margin-left: 6px;">${w.date}</span>
+              </div>
+              <button class="btn btn-danger" style="padding: 4px 8px; font-size: 11px;" onclick="deleteWorkout('${w.id}')">
+                Usuń
+              </button>
             </div>
             <div style="font-size: 12px; color: var(--brand); font-weight: 600; margin-bottom: 6px;">
               Tonaż: ${ton.toLocaleString()} kg · Serie: ${setsCount}
@@ -1057,7 +1157,220 @@
     }
 
     /* ===================================================
-       8. NAWIGACJA & MODALE
+       8. WYKRESY POSTĘPU (PURE SVG - 100% OFFLINE)
+       =================================================== */
+    function renderCharts() {
+      renderTonnageChart();
+      populateExerciseDropdown();
+      renderExerciseChart();
+    }
+
+    function renderTonnageChart() {
+      const container = document.getElementById('tonnage-chart-wrapper');
+      if (!container) return;
+
+      const validWorkouts = [...state.history].reverse().slice(-8); // Ostatnie 8 treningów
+      if (validWorkouts.length < 2) {
+        container.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 20px 0; text-align: center;">Ukończ min. 2 treningi, aby zobaczyć wykres progresu objętości.</div>';
+        return;
+      }
+
+      const points = validWorkouts.map((w, idx) => {
+        let ton = 0;
+        w.exercises.forEach(e => {
+          e.sets.forEach(s => {
+            if (s.completed) ton += (parseFloat(s.weight) || 0) * (parseInt(s.reps) || 0);
+          });
+        });
+        return { date: w.date.slice(0, 5), tonnage: ton, index: idx };
+      });
+
+      const maxTon = Math.max(...points.map(p => p.tonnage), 100);
+      const minTon = Math.min(...points.map(p => p.tonnage), 0);
+      const width = 320;
+      const height = 140;
+      const padding = 28;
+
+      const getX = (idx) => padding + (idx / (points.length - 1)) * (width - padding * 2);
+      const getY = (val) => height - padding - ((val - minTon) / (maxTon - minTon || 1)) * (height - padding * 2);
+
+      let pathD = '';
+      points.forEach((p, i) => {
+        const x = getX(i);
+        const y = getY(p.tonnage);
+        pathD += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+      });
+
+      let svgHtml = `
+        <svg viewBox="0 0 ${width} ${height}" class="chart-svg">
+          <!-- Grid & baseline -->
+          <line x1="${padding}" y1="${getY(minTon)}" x2="${width - padding}" y2="${getY(minTon)}" stroke="#2c2c34" stroke-width="1" />
+          <line x1="${padding}" y1="${getY(maxTon)}" x2="${width - padding}" y2="${getY(maxTon)}" stroke="#2c2c34" stroke-width="1" stroke-dasharray="3" />
+          <!-- Linia wykresu -->
+          <path d="${pathD}" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" />
+      `;
+
+      points.forEach((p, i) => {
+        const x = getX(i);
+        const y = getY(p.tonnage);
+        svgHtml += `
+          <circle cx="${x}" cy="${y}" r="4" fill="#10b981" />
+          <text x="${x}" y="${y - 8}" fill="#9ca3af" font-size="9" text-anchor="middle" font-weight="600">${p.tonnage}k</text>
+          <text x="${x}" y="${height - 6}" fill="#6b7280" font-size="8" text-anchor="middle">${p.date}</text>
+        `;
+      });
+
+      svgHtml += '</svg>';
+      container.innerHTML = svgHtml;
+    }
+
+    function populateExerciseDropdown() {
+      const select = document.getElementById('chart-exercise-select');
+      if (!select) return;
+      const currentVal = select.value;
+
+      // Zbierz wszystkie unikalne ćwiczenia z historii i planów
+      const names = new Set();
+      state.history.forEach(w => w.exercises.forEach(e => names.add(e.name)));
+      Object.values(state.plans).forEach(p => p.exercises.forEach(e => names.add(e.name)));
+
+      if (names.size === 0) {
+        select.innerHTML = '<option value="">Brak ćwiczeń</option>';
+        return;
+      }
+
+      select.innerHTML = Array.from(names).map(name => 
+        `<option value="${name}" ${name === currentVal ? 'selected' : ''}>${name}</option>`
+      ).join('');
+    }
+
+    function renderExerciseChart() {
+      const container = document.getElementById('exercise-chart-wrapper');
+      const select = document.getElementById('chart-exercise-select');
+      if (!container || !select) return;
+
+      const exName = select.value;
+      if (!exName) {
+        container.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 16px 0; text-align: center;">Wybierz ćwiczenie powyżej.</div>';
+        return;
+      }
+
+      const points = [];
+      [...state.history].reverse().forEach(w => {
+        const found = w.exercises.find(e => e.name === exName);
+        if (found) {
+          let maxW = 0;
+          found.sets.forEach(s => {
+            if (s.completed && parseFloat(s.weight) > maxW) {
+              maxW = parseFloat(s.weight);
+            }
+          });
+          if (maxW > 0) {
+            points.push({ date: w.date.slice(0, 5), maxWeight: maxW });
+          }
+        }
+      });
+
+      if (points.length < 2) {
+        container.innerHTML = `<div style="font-size: 12px; color: var(--text-muted); padding: 16px 0; text-align: center;">Wymagane min. 2 sesje z odnotowanym ciężarem dla tego ćwiczenia.</div>`;
+        return;
+      }
+
+      const maxVal = Math.max(...points.map(p => p.maxWeight));
+      const minVal = Math.min(...points.map(p => p.maxWeight));
+      const width = 320;
+      const height = 140;
+      const padding = 28;
+
+      const getX = (idx) => padding + (idx / (points.length - 1)) * (width - padding * 2);
+      const getY = (val) => height - padding - ((val - minVal) / (maxVal - minVal || 1)) * (height - padding * 2);
+
+      let pathD = '';
+      points.forEach((p, i) => {
+        const x = getX(i);
+        const y = getY(p.maxWeight);
+        pathD += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+      });
+
+      let svgHtml = `
+        <svg viewBox="0 0 ${width} ${height}" class="chart-svg">
+          <line x1="${padding}" y1="${getY(minVal)}" x2="${width - padding}" y2="${getY(minVal)}" stroke="#2c2c34" stroke-width="1" />
+          <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+      `;
+
+      points.forEach((p, i) => {
+        const x = getX(i);
+        const y = getY(p.maxWeight);
+        svgHtml += `
+          <circle cx="${x}" cy="${y}" r="4" fill="#38bdf8" />
+          <text x="${x}" y="${y - 8}" fill="#9ca3af" font-size="9" text-anchor="middle" font-weight="600">${p.maxWeight}kg</text>
+          <text x="${x}" y="${height - 6}" fill="#6b7280" font-size="8" text-anchor="middle">${p.date}</text>
+        `;
+      });
+
+      svgHtml += '</svg>';
+      container.innerHTML = svgHtml;
+    }
+
+    /* ===================================================
+       9. LOGIKA BIEGANIA (CARDIO)
+       =================================================== */
+    function calculatePace() {
+      const dist = parseFloat(document.getElementById('run-dist').value) || 0;
+      const min = parseInt(document.getElementById('run-min').value) || 0;
+      const sec = parseInt(document.getElementById('run-sec').value) || 0;
+      const totalSec = (min * 60) + sec;
+      const badge = document.getElementById('calculated-pace');
+      if (dist > 0 && totalSec > 0) {
+        const paceSec = totalSec / dist;
+        const pM = Math.floor(paceSec / 60);
+        const pS = Math.round(paceSec % 60);
+        badge.innerText = `${pM}:${pS < 10 ? '0' : ''}${pS} min/km`;
+      } else {
+        badge.innerText = '— min/km';
+      }
+    }
+
+    function saveRunningSession() {
+      const dist = parseFloat(document.getElementById('run-dist').value) || 0;
+      const min = parseInt(document.getElementById('run-min').value) || 0;
+      const sec = parseInt(document.getElementById('run-sec').value) || 0;
+      if (dist <= 0) return alert('Podaj dystans biegu!');
+
+      const paceText = document.getElementById('calculated-pace').innerText;
+      state.runs.unshift({
+        id: 'run_' + Date.now(),
+        date: new Date().toLocaleDateString('pl-PL'),
+        dist: dist,
+        time: `${min}m ${sec < 10 ? '0' : ''}${sec}s`,
+        pace: paceText
+      });
+
+      saveState();
+      renderRunsList();
+      alert('Bieg został zapisany!');
+    }
+
+    function renderRunsList() {
+      const list = document.getElementById('runs-history-list');
+      if (!list) return;
+      if (state.runs.length === 0) {
+        list.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">Brak zapisanych biegów.</div>';
+        return;
+      }
+      list.innerHTML = state.runs.map(r => `
+        <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; margin-bottom: 8px;">
+          <div>
+            <div style="font-size: 14px; font-weight: 700; color: var(--amber);">${r.dist} km <span style="font-size: 12px; color: #fff;">(${r.time})</span></div>
+            <div style="font-size: 11px; color: var(--text-muted);">${r.date}</div>
+          </div>
+          <div style="font-size: 13px; font-weight: 700; color: var(--text-muted);">${r.pace}</div>
+        </div>
+      `).join('');
+    }
+
+    /* ===================================================
+       10. NAWIGACJA & BACKUP
        =================================================== */
     function switchTab(tab) {
       document.getElementById('tab-workout-view').style.display = tab === 'workout' ? 'block' : 'none';
@@ -1067,12 +1380,15 @@
       document.getElementById('tab-btn-workout').className = `tab-btn ${tab === 'workout' ? 'active' : ''}`;
       document.getElementById('tab-btn-running').className = `tab-btn ${tab === 'running' ? 'active' : ''}`;
       document.getElementById('tab-btn-history').className = `tab-btn ${tab === 'history' ? 'active' : ''}`;
+
+      if (tab === 'history') {
+        renderCharts();
+      }
     }
 
     function openSettingsModal() {
       document.getElementById('settings-modal').style.display = 'flex';
     }
-
     function closeSettingsModal() {
       document.getElementById('settings-modal').style.display = 'none';
     }
@@ -1094,27 +1410,26 @@
       reader.onload = function(evt) {
         try {
           const imported = JSON.parse(evt.target.result);
-          if (imported.history || imported.runs) {
+          if (imported.history || imported.plans) {
             state = imported;
             saveState();
             loadState();
             closeSettingsModal();
-            alert("Kopia przywrócona!");
+            alert('Kopia przywrócona!');
           }
         } catch(err) {
-          alert("Błąd pliku JSON");
+          alert('Błąd pliku JSON');
         }
       };
       reader.readAsText(file);
     }
 
     function clearAllData() {
-      if (!confirm("Czy na pewno wyczyścić całą historię?")) return;
-      localStorage.removeItem('fbw_tracker_safari_v1');
+      if (!confirm('Czy na pewno wyczyścić całą historię?')) return;
+      localStorage.removeItem('fbw_tracker_safari_v2');
       location.reload();
     }
 
-    // Inicjalizacja startowa
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       updateTimerUI();
