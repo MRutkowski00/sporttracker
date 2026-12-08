@@ -449,27 +449,27 @@
     <div id="tab-workout-view">
       <!-- Wybór planu -->
       <div id="plan-selection-section">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <div style="font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
-            Plany treningowe
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <div style="font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">
+            Dostępne plany
           </div>
-          <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px;" onclick="openNewPlanModal()">
+          <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="openNewPlanModal()">
             + Nowy plan
           </button>
         </div>
         <div class="plan-grid" id="plan-grid-list">
-          <!-- Generowane dynamicznie -->
+          <!-- Generowane dynamicznie w JS -->
         </div>
       </div>
 
       <!-- Aktywna sesja treningowa -->
       <div id="active-session-section" style="display: none;">
-        <div class="card" style="border-color: var(--brand); margin-bottom: 12px;">
+        <div class="card" style="border-color: var(--brand); margin-bottom: 14px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <div style="font-size: 16px; font-weight: 700;" id="active-plan-title">Trening</div>
             <div style="display: flex; gap: 6px;">
-              <button class="btn btn-danger" style="padding: 6px 10px; font-size: 12px;" onclick="cancelWorkout()">Anuluj</button>
-              <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="finishWorkout()">Zakończ</button>
+              <button class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="cancelWorkout()">Anuluj</button>
+              <button class="btn btn-primary" style="padding: 6px 14px; font-size: 12px;" onclick="finishWorkout()">Zakończ</button>
             </div>
           </div>
           <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
@@ -504,22 +504,34 @@
             </div>
           </div>
         </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 12px;">
+          <span style="color: var(--text-muted);">Średnie tempo:</span>
+          <span id="calculated-pace" style="font-weight: 700; color: var(--amber);">6:00 min/km</span>
+        </div>
+        <button class="btn btn-warning" style="width: 100%; padding: 12px;" onclick="saveRunningSession()">
+          Zapisz bieg
+        </button>
+      </div>
+
+      <div style="font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">
+        Zapisane biegi
+      </div>
+      <div id="runs-history-list"></div>
+    </div>
 
     <!-- TAB 3: HISTORY (HISTORIA TRENINGÓW I WYKRESY) -->
     <div id="tab-history-view" style="display: none;">
       <!-- Sekcja wykresów postępu -->
       <div class="chart-container">
         <div style="font-size: 14px; font-weight: 700; margin-bottom: 4px;">Postęp tonażu (Objętość kg)</div>
-        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">Łączny podniesiony ciężar na ostatnich treningach</div>
+        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">Łączny ciężar na ostatnich treningach</div>
         <div id="tonnage-chart-wrapper"></div>
       </div>
 
       <div class="chart-container">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <div style="font-size: 14px; font-weight: 700;">Progres ćwiczenia (Maks. kg)</div>
-        </div>
+        <div style="font-size: 14px; font-weight: 700; margin-bottom: 6px;">Progres ćwiczenia (Maks. kg)</div>
         <select id="chart-exercise-select" class="set-input" style="margin-bottom: 12px; text-align: left; padding: 6px;" onchange="renderExerciseChart()">
-          <!-- Opcje ćwiczeń generowane w JS -->
+          <!-- Opcje ćwiczeń -->
         </select>
         <div id="exercise-chart-wrapper"></div>
       </div>
@@ -530,6 +542,48 @@
       <div id="workouts-history-list"></div>
     </div>
   </div>
+
+  <!-- FIXED TIMER DOCK (BOTTOM) -->
+  <div class="timer-dock" id="timer-dock">
+    <div class="timer-top-row">
+      <div class="timer-info">
+        <div class="timer-display" id="dock-timer-digits">01:30</div>
+        <div class="timer-ex-name" id="dock-timer-label">Przerwa między seriami</div>
+      </div>
+      <div class="timer-main-controls">
+        <button class="btn btn-secondary timer-btn" onclick="resetTimer()">Zeruj</button>
+        <button class="btn btn-primary timer-btn" id="btn-timer-toggle" onclick="toggleTimer()">Start</button>
+      </div>
+    </div>
+    <div class="timer-sub-row">
+      <div class="quick-adj-group">
+        <button class="quick-btn" onclick="adjustTimer(-15)">-15s</button>
+        <button class="quick-btn" onclick="adjustTimer(15)">+15s</button>
+        <button class="quick-btn" onclick="adjustTimer(30)">+30s</button>
+      </div>
+      <label class="toggle-label">
+        <input type="checkbox" id="autostart-toggle" onchange="toggleAutoStart(this.checked)" />
+        <span>Autostart</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- BOTTOM TAB BAR -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" id="tab-btn-workout" onclick="switchTab('workout')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 5v14M18 5v14M2 9v6M22 9v6M6 12h12"/></svg>
+      <span>Trening</span>
+    </button>
+    <button class="tab-btn" id="tab-btn-running" onclick="switchTab('running')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="m15 11-3-1.5L9 12v6M12 9.5l3 3.5-1 7M9 12l-2 5"/></svg>
+      <span>Bieganie</span>
+    </button>
+    <button class="tab-btn" id="tab-btn-history" onclick="switchTab('history')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v5h5M3.05 13A9 9 0 1 0 6 5.3L3 8"/></svg>
+      <span>Historia</span>
+    </button>
+  </nav>
+
   <!-- MODAL: ADD EXERCISE -->
   <div class="modal-backdrop" id="add-exercise-modal" onclick="if(event.target === this) closeAddExerciseModal()">
     <div class="modal-content">
@@ -609,26 +663,26 @@
     const DEFAULT_PLANS = {
       'A': {
         title: 'Trening FBW A',
-        desc: 'Goblet, Klatka, Wyciąg, Barki, Gryf EZ, Allahy',
+        desc: 'Goblet Squat, Klatka hantle, Wyciąg, Wznosy bokiem, Gryf EZ, Allahy',
         exercises: [
-          { name: 'Goblet Squat (hantel)', rest: 90, sets: 3, target: '8-10 powt.' },
+          { name: 'Goblet Squat (hantel przy klatce)', rest: 90, sets: 3, target: '8-10 powt.' },
           { name: 'Wyciskanie hantli na ławce poziomej', rest: 90, sets: 3, target: '8-10 powt.' },
           { name: 'Ściąganie drążka wyciągu do klatki', rest: 90, sets: 3, target: '10-12 powt.' },
           { name: 'Wznosy hantli bokiem', rest: 60, sets: 3, target: '12-15 powt.' },
-          { name: 'Uginanie ramion ze sztangą EZ', rest: 60, sets: 3, target: '8-10 powt.' },
-          { name: 'Allahy (spięcia na kolanach)', rest: 60, sets: 3, target: '12-15 powt.' }
+          { name: 'Uginanie przedramion ze sztangą EZ', rest: 60, sets: 3, target: '8-10 powt.' },
+          { name: 'Allahy (spięcia na kolanach przy wyciągu)', rest: 60, sets: 3, target: '12-15 powt.' }
         ]
       },
       'B': {
         title: 'Trening FBW B',
-        desc: 'RDL hantle, Skos 30°, Wiosłowanie, OHP, Młotki, Drążek',
+        desc: 'RDL hantle, Wyciskanie skos 30°, Wiosłowanie, OHP hantle, Młotki, Drążek',
         exercises: [
           { name: 'Rumuński martwy ciąg z hantlami (RDL)', rest: 90, sets: 3, target: '8-10 powt.' },
-          { name: 'Wyciskanie hantli na skosie 30°', rest: 90, sets: 3, target: '8-10 powt.' },
-          { name: 'Wiosłowanie hantlem w oparciu', rest: 75, sets: 3, target: '10-12 / str.' },
-          { name: 'Wyciskanie hantli nad głowę (OHP)', rest: 90, sets: 3, target: '8-10 powt.' },
-          { name: 'Uginanie hantli (młotki)', rest: 60, sets: 3, target: '10-12 powt.' },
-          { name: 'Wznosy nóg w zwisie', rest: 60, sets: 3, target: '10-12 powt.' }
+          { name: 'Wyciskanie hantli na skosie dodatnim (30°)', rest: 90, sets: 3, target: '8-10 powt.' },
+          { name: 'Wiosłowanie hantlem w oparciu o ławkę', rest: 75, sets: 3, target: '10-12 / str.' },
+          { name: 'Wyciskanie hantli nad głowę siedząc (OHP)', rest: 90, sets: 3, target: '8-10 powt.' },
+          { name: 'Uginanie z hantlami młotkowo', rest: 60, sets: 3, target: '10-12 powt.' },
+          { name: 'Wznosy nóg / kolan w zwisie na drążku', rest: 60, sets: 3, target: '10-12 powt.' }
         ]
       }
     };
@@ -690,15 +744,24 @@
 
     function loadState() {
       try {
-        const saved = localStorage.getItem('fbw_tracker_safari_v2');
+        const saved = localStorage.getItem('fbw_tracker_safari_v3');
         if (saved) {
           const parsed = JSON.parse(saved);
           state = Object.assign(state, parsed);
-          if (!state.plans || Object.keys(state.plans).length === 0) {
-            state.plans = JSON.parse(JSON.stringify(DEFAULT_PLANS));
-          }
         }
       } catch(e) {}
+
+      // Zawsze upewnij się, że plany domyślne A i B istnieją i mają ćwiczenia
+      if (!state.plans || typeof state.plans !== 'object') {
+        state.plans = JSON.parse(JSON.stringify(DEFAULT_PLANS));
+      }
+      if (!state.plans['A'] || !state.plans['A'].exercises || state.plans['A'].exercises.length === 0) {
+        state.plans['A'] = JSON.parse(JSON.stringify(DEFAULT_PLANS['A']));
+      }
+      if (!state.plans['B'] || !state.plans['B'].exercises || state.plans['B'].exercises.length === 0) {
+        state.plans['B'] = JSON.parse(JSON.stringify(DEFAULT_PLANS['B']));
+      }
+
       document.getElementById('autostart-toggle').checked = !!state.autoStartTimer;
       renderPlansGrid();
       if (state.activeWorkout) {
@@ -711,7 +774,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem('fbw_tracker_safari_v2', JSON.stringify(state));
+        localStorage.setItem('fbw_tracker_safari_v3', JSON.stringify(state));
       } catch(e) {}
     }
 
@@ -1425,8 +1488,9 @@
     }
 
     function clearAllData() {
-      if (!confirm('Czy na pewno wyczyścić całą historię?')) return;
+      if (!confirm('Czy na pewno wyczyścić całą historię i przywrócić plany początkowe?')) return;
       localStorage.removeItem('fbw_tracker_safari_v2');
+      localStorage.removeItem('fbw_tracker_safari_v3');
       location.reload();
     }
 
