@@ -4,36 +4,38 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>FBW Tracker</title>
-  
-  <!-- iOS Meta Tags -->
+
+  <!-- Konfiguracja PWA dla iOS Safari -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FBW Tracker" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="theme-color" content="#0a0a0a" />
   <meta name="format-detection" content="telephone=no" />
-
-  <!-- Apple Touch Icon placeholder (dynamically generated as clean PNG on load) -->
   <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
 
   <style>
     :root {
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
-      --bg: #090d16;
-      --card: #131926;
-      --card-elevated: #1a2234;
-      --border: #222d42;
-      --border-light: #2d3b55;
-      --text: #f1f5f9;
-      --text-muted: #8b9bb4;
-      --text-dim: #546581;
-      --primary: #38bdf8;
-      --primary-glow: rgba(56, 189, 248, 0.2);
-      --success: #10b981;
-      --success-glow: rgba(16, 185, 129, 0.2);
-      --amber: #f59e0b;
-      --danger: #ef4444;
-      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface-hover: #1c1c1c;
+      --border: #262626;
+      --border-strong: #3f3f46;
+      --text: #ffffff;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --accent: #ffffff;
+      --accent-text: #000000;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.12);
+      --green-border: rgba(34, 197, 94, 0.35);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.12);
+      --red-border: rgba(239, 68, 68, 0.35);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --nav-height: 64px;
     }
 
     * {
@@ -44,562 +46,768 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    body {
+    html, body {
       background-color: var(--bg);
       color: var(--text);
       font-family: var(--font);
       min-height: 100vh;
       min-height: 100dvh;
-      padding-top: calc(var(--sat) + 12px);
-      padding-bottom: calc(var(--sab) + 140px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      overflow-x: hidden;
       touch-action: manipulation;
     }
 
-    /* iOS Safari Form Fix: min 16px to completely eliminate auto-zoom */
+    body {
+      padding-top: var(--sat);
+      padding-bottom: calc(var(--nav-height) + var(--sab) + 28px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* iOS Safari: min 16px we wszystkich polach, aby wyeliminować auto-zoom */
     input, select, textarea, button {
-      font-size: 16px !important;
+      font-size: 16px;
       font-family: inherit;
     }
 
-    .app-container {
+    .shell {
       width: 100%;
-      max-width: 540px;
-      padding: 0 16px;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
     }
 
-    /* Header */
-    header {
+    /* ================= HEADER ================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(10, 10, 10, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 10px 0 16px;
-      width: 100%;
+      justify-content: space-between;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      border: 1px solid var(--border-light);
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     }
 
     .brand-title {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
-      letter-spacing: -0.4px;
-      color: #fff;
+      letter-spacing: -0.02em;
+      color: var(--text);
     }
 
-    .brand-subtitle {
+    .brand-sub {
       font-size: 11px;
-      color: var(--primary);
-      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
     }
 
-    /* Buttons & Cards */
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+      background: var(--surface-hover);
+    }
+
+    /* ================= STICKY TOP REST TIMER ================= */
+    .timer-sticky-wrap {
+      position: sticky;
+      top: 59px;
+      z-index: 55;
+      background: rgba(20, 20, 20, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: none;
+    }
+
+    .timer-sticky-wrap.visible {
+      display: block;
+    }
+
+    .timer-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .timer-display {
+      font-family: var(--mono);
+      font-size: 24px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .timer-display.running {
+      color: var(--green);
+    }
+
+    .timer-info {
+      min-width: 0;
+    }
+
+    .timer-ex-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 150px;
+    }
+
+    .timer-status-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .timer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .timer-expanded-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timer-expanded-row.collapsed {
+      display: none;
+    }
+
+    .timer-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pill-sm {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-sm:active {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--green);
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .content {
+      padding: 16px;
+      width: 100%;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* ================= TYPOGRAPHY & BUTTONS ================= */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      border-radius: 12px;
+      border-radius: 10px;
       font-weight: 600;
-      border: none;
+      border: 1px solid transparent;
       cursor: pointer;
-      transition: all 0.15s ease;
-      touch-action: manipulation;
+      padding: 10px 14px;
+      font-size: 14px;
+      transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease;
     }
 
     .btn:active {
-      transform: scale(0.97);
+      transform: scale(0.98);
     }
 
     .btn-primary {
-      background: var(--primary);
-      color: #04121e;
-      box-shadow: 0 2px 10px var(--primary-glow);
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #021a10;
+      background: var(--accent);
+      color: var(--accent-text);
     }
 
     .btn-secondary {
-      background: var(--card-elevated);
+      background: var(--surface);
       color: var(--text);
-      border: 1px solid var(--border);
+      border-color: var(--border);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .btn-green {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green-border);
     }
 
     .btn-danger {
-      background: rgba(239, 68, 68, 0.12);
-      color: var(--danger);
-      border: 1px solid rgba(239, 68, 68, 0.25);
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red-border);
     }
 
-    .btn-warning {
-      background: var(--amber);
-      color: #1a1202;
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
     }
 
+    .btn-full {
+      width: 100%;
+    }
+
+    /* ================= CARDS ================= */
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 14px;
       padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      margin-bottom: 12px;
     }
 
-    /* Plan Select Grid */
+    /* ================= PLANS GRID ================= */
     .plans-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      grid-template-columns: 1fr;
+      gap: 10px;
       margin-bottom: 16px;
     }
 
     .plan-card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 16px;
-      cursor: pointer;
       display: flex;
       flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .plan-card:active {
+      border-color: var(--border-strong);
+    }
+
+    .plan-card-top {
+      display: flex;
       justify-content: space-between;
-      min-height: 120px;
-      position: relative;
-      overflow: hidden;
+      align-items: flex-start;
+      gap: 10px;
     }
 
-    .plan-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 4px;
-      height: 100%;
-      background: var(--primary);
-    }
-
-    .plan-card.plan-B::before {
-      background: var(--success);
-    }
-
-    .plan-title {
+    .plan-name {
       font-size: 16px;
       font-weight: 700;
-      margin-bottom: 6px;
-      color: #fff;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .plan-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
     }
 
     .plan-desc {
-      font-size: 11px;
+      font-size: 13px;
       color: var(--text-muted);
-      line-height: 1.4;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      line-height: 1.45;
     }
 
-    /* Active Workout Session */
-    .exercise-card {
-      background: var(--card);
+    .plan-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ================= ACTIVE WORKOUT ================= */
+    .workout-summary-bar {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .ws-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ws-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .ws-edit-badge {
+      font-size: 11px;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+
+    .ws-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ws-metric-box {
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .ws-metric-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .ws-metric-val {
+      font-size: 16px;
+      font-weight: 700;
+      font-family: var(--mono);
+      margin-top: 2px;
+    }
+
+    .ws-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 14px;
       margin-bottom: 12px;
     }
 
-    .ex-header {
+    .ex-head {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 8px;
+      gap: 8px;
+      margin-bottom: 6px;
     }
 
-    .ex-name {
+    .ex-title {
       font-size: 15px;
       font-weight: 700;
-      color: #fff;
+      line-height: 1.3;
     }
 
-    .ex-meta {
+    .ex-rest-pill {
       font-size: 11px;
-      color: var(--primary);
-      background: var(--primary-glow);
+      font-family: var(--mono);
+      color: var(--text-muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
       padding: 3px 8px;
-      border-radius: 20px;
-      font-weight: 600;
+      border-radius: 6px;
       white-space: nowrap;
+      cursor: pointer;
     }
 
-    .ex-target-note {
-      font-size: 11px;
+    .ex-sub {
+      font-size: 12px;
       color: var(--text-muted);
       margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    /* Sets Table */
+    .sets-header {
+      display: grid;
+      grid-template-columns: 28px 1fr 1fr 44px;
+      gap: 8px;
+      padding: 0 6px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
     .set-row {
       display: grid;
-      grid-template-columns: 32px 1fr 1fr 44px;
+      grid-template-columns: 28px 1fr 1fr 44px;
       gap: 8px;
       align-items: center;
-      background: var(--card-elevated);
-      border: 1px solid transparent;
-      padding: 8px;
-      border-radius: 12px;
+      padding: 6px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
       margin-bottom: 6px;
-      transition: all 0.15s ease;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .set-row.done {
-      background: rgba(16, 185, 129, 0.1);
-      border-color: rgba(16, 185, 129, 0.3);
+      background: var(--green-bg);
+      border-color: var(--green-border);
     }
 
-    .set-idx {
+    .set-num {
       font-size: 12px;
       font-weight: 700;
+      font-family: var(--mono);
       color: var(--text-muted);
       text-align: center;
     }
 
-    .set-field {
-      display: flex;
-      flex-direction: column;
+    .set-row.done .set-num {
+      color: var(--green);
     }
 
-    .set-field-label {
-      font-size: 9px;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      font-weight: 700;
-      margin-bottom: 2px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .prev-chip {
-      color: var(--primary);
-      font-size: 9px;
-      font-weight: 500;
-    }
-
-    .set-input {
-      background: var(--card);
+    .num-input {
+      width: 100%;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 4px;
-      color: #fff;
+      padding: 8px 6px;
+      color: var(--text);
       text-align: center;
       font-weight: 600;
-      width: 100%;
+      font-family: var(--mono);
+      outline: none;
     }
 
-    .set-check-btn {
+    .num-input:focus {
+      border-color: var(--text);
+    }
+
+    .set-row.done .num-input {
+      background: rgba(10, 10, 10, 0.5);
+      border-color: var(--green-border);
+    }
+
+    .check-btn {
       width: 40px;
       height: 40px;
-      border-radius: 10px;
-      background: var(--card);
+      border-radius: 8px;
+      background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text-dim);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
-    .set-check-btn.checked {
-      background: var(--success);
-      color: #021a10;
-      border-color: var(--success);
-      box-shadow: 0 2px 8px var(--success-glow);
+    .check-btn.checked {
+      background: var(--green);
+      border-color: var(--green);
+      color: #000000;
     }
 
-    /* Rest Timer Dock */
-    .timer-dock {
-      position: fixed;
-      bottom: calc(var(--sab) + 68px);
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 24px);
-      max-width: 520px;
-      background: rgba(19, 25, 38, 0.94);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border-light);
-      border-radius: 20px;
-      padding: 12px 16px;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
-      z-index: 80;
-    }
-
-    .timer-main-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .timer-digits {
-      font-size: 28px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: #fff;
-      letter-spacing: -0.5px;
-      line-height: 1;
-    }
-
-    .timer-exercise-name {
+    .prev-hint {
       font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 3px;
-      max-width: 160px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      color: var(--text-dim);
+      margin-top: -2px;
+      margin-bottom: 6px;
+      padding-left: 36px;
+      font-family: var(--mono);
     }
 
-    .timer-btn-group {
-      display: flex;
-      gap: 6px;
-    }
-
-    .timer-sub-bar {
+    .ex-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
+      gap: 8px;
     }
 
-    .adj-pills {
-      display: flex;
-      gap: 6px;
-    }
-
-    .pill-btn {
-      background: var(--card-elevated);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 4px 8px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .toggle-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: var(--text-muted);
-      cursor: pointer;
-    }
-
-    /* Tab Bar */
-    .tab-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(9, 13, 22, 0.96);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding-top: 8px;
-      padding-bottom: max(var(--sab), 8px);
-      z-index: 90;
-    }
-
-    .tab-btn {
-      background: none;
-      border: none;
-      color: var(--text-dim);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 4px 14px;
-      transition: color 0.15s ease;
-    }
-
-    .tab-btn.active {
-      color: var(--primary);
-    }
-
-    /* History Accordion Details */
-    .history-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+    /* ================= FORMS & INPUTS ================= */
+    .form-group {
       margin-bottom: 12px;
-      overflow: hidden;
-      transition: border-color 0.2s ease;
     }
 
-    .history-summary {
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-    }
-
-    .history-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .history-date {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .history-stats {
-      text-align: right;
-    }
-
-    .history-tonnage {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--success);
-    }
-
-    .history-sets-count {
-      font-size: 11px;
-      color: var(--text-dim);
-    }
-
-    .history-details-body {
-      padding: 12px 14px 16px;
-      border-top: 1px solid var(--border);
-      background: #0f1420;
-      display: none;
-    }
-
-    .history-details-body.open {
+    .form-label {
       display: block;
-    }
-
-    .history-ex-item {
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-    }
-
-    .history-ex-item:last-child {
-      margin-bottom: 0;
-      padding-bottom: 0;
-      border-bottom: none;
-    }
-
-    .history-ex-name {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-
-    .history-sets-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .history-set-pill {
-      background: var(--card-elevated);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 2px 7px;
-      font-size: 11px;
       color: var(--text-muted);
+      margin-bottom: 6px;
     }
 
-    /* Analytics / Charts */
-    .filter-row {
+    .text-input, .select-input, .textarea-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .text-input:focus, .select-input:focus, .textarea-input:focus {
+      border-color: var(--text);
+    }
+
+    .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* ================= CARDIO TILES ================= */
+    .cardio-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       margin-bottom: 14px;
     }
 
-    .select-styled {
-      background: var(--card);
+    .cardio-tile {
+      background: var(--bg);
       border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 10px;
-      border-radius: 12px;
+      border-radius: 10px;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 11px;
       font-weight: 600;
-      width: 100%;
-      outline: none;
+      text-align: center;
     }
 
-    .kpi-grid {
+    .cardio-tile.selected {
+      background: var(--text);
+      color: var(--accent-text);
+      border-color: var(--text);
+    }
+
+    .kpi-row-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 14px;
     }
 
-    .kpi-box {
-      background: var(--card);
+    .kpi-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 8px;
+      padding: 12px 10px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 17px;
+      font-weight: 700;
+      font-family: var(--mono);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-delta {
+      font-size: 11px;
+      font-family: var(--mono);
+      margin-top: 3px;
+    }
+
+    .kpi-delta.pos { color: var(--green); }
+    .kpi-delta.neg { color: var(--red); }
+    .kpi-delta.neu { color: var(--text-dim); }
+
+    /* ================= PILLS & SEGMENTED CONTROLS ================= */
+    .pills-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .pills-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--text);
+      color: var(--accent-text);
+      border-color: var(--text);
+    }
+
+    .metric-tabs {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 12px;
+    }
+
+    .metric-tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 6px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
       text-align: center;
     }
 
-    .kpi-val {
-      font-size: 15px;
-      font-weight: 800;
-      color: #fff;
+    .metric-tab.active {
+      background: var(--surface-hover);
+      color: var(--text);
     }
 
-    .kpi-lbl {
-      font-size: 10px;
-      color: var(--text-dim);
-      margin-top: 2px;
-      text-transform: uppercase;
-    }
-
-    .chart-box {
-      background: var(--card);
+    /* ================= SVG CHARTS ================= */
+    .chart-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 14px;
       margin-bottom: 14px;
     }
 
-    .chart-header {
+    .chart-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -607,59 +815,329 @@
     }
 
     .chart-title {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
-      color: #fff;
     }
 
-    .chart-badge {
-      font-size: 10px;
-      padding: 2px 6px;
+    .chart-tooltip {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--green);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
       border-radius: 6px;
-      font-weight: 600;
-      background: var(--primary-glow);
-      color: var(--primary);
+    }
+
+    .svg-container {
+      width: 100%;
+      min-height: 175px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .svg-chart {
       width: 100%;
-      height: 160px;
+      height: 175px;
       overflow: visible;
     }
 
-    /* Modal Backdrop */
-    .modal-overlay {
+    .ex-list-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .ex-list-item.selected {
+      border-color: var(--text);
+      background: var(--surface-hover);
+    }
+
+    .ex-list-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ex-list-pr {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-left: 8px;
+    }
+
+    /* ================= HISTORY CARDS ================= */
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .history-head {
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .history-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .status-complete {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+    }
+
+    .status-partial {
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+    }
+
+    .history-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .history-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .history-ton {
+      font-size: 15px;
+      font-weight: 700;
+      font-family: var(--mono);
+      color: var(--text);
+    }
+
+    .history-sets {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .history-body {
+      display: none;
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border);
+      background: #101010;
+    }
+
+    .history-body.open {
+      display: block;
+    }
+
+    .h-ex-block {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .h-ex-block:last-of-type {
+      border-bottom: none;
+    }
+
+    .h-ex-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .h-ex-ton {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .h-sets-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .h-set-chip {
+      font-size: 12px;
+      font-family: var(--mono);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: var(--text-muted);
+    }
+
+    .h-set-chip.done {
+      border-color: var(--green-border);
+      color: var(--text);
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ================= BOTTOM NAVIGATION ================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: calc(var(--nav-height) + var(--sab));
+      padding-bottom: var(--sab);
+      background: rgba(10, 10, 10, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .nav-item {
+      flex: 1;
+      height: var(--nav-height);
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--text);
+    }
+
+    /* ================= MODALS & TOAST ================= */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 200;
       padding: 16px;
     }
 
-    .modal-dialog {
-      background: var(--card);
-      border: 1px solid var(--border-light);
-      border-radius: 20px;
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
       padding: 20px;
       width: 100%;
       max-width: 420px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .modal-text {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(var(--sat) + 68px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--text);
+      color: var(--accent-text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.5;
     }
   </style>
 </head>
 <body>
 
-  <div class="app-container">
-    <!-- Header -->
-    <header>
+  <div class="shell">
+    <!-- HEADER -->
+    <header class="app-header">
       <div class="brand">
-        <div class="brand-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <line x1="6" y1="5" x2="6" y2="19"></line>
             <line x1="18" y1="5" x2="18" y2="19"></line>
             <line x1="2" y1="9" x2="2" y2="15"></line>
@@ -668,276 +1146,437 @@
           </svg>
         </div>
         <div>
-          <h1 class="brand-title">FBW Tracker</h1>
-          <div class="brand-subtitle">Siłownia & Rozbieganie</div>
+          <div class="brand-title">FBW Tracker</div>
+          <div class="brand-sub" id="header-subtitle">Dziennik treningowy</div>
         </div>
       </div>
-      <button class="btn btn-secondary" style="padding: 8px 12px;" onclick="openSettingsModal()" title="Ustawienia / Kopia">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-      </button>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" onclick="toggleTimerVisibilityManual()" title="Stoper przerwy" aria-label="Stoper przerwy">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2 2"></path>
+            <path d="M5 3 2 6"></path>
+            <path d="m22 6-3-3"></path>
+            <line x1="10" y1="2" x2="14" y2="2"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" onclick="openModal('modal-settings')" title="Ustawienia i kopia" aria-label="Ustawienia">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
     </header>
 
-    <!-- VIEW 1: TRENING / WORKOUT -->
-    <div id="view-workout">
-      <!-- Section: Wybór Planu (kiedy brak aktywnego treningu) -->
-      <div id="panel-choose-plan">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-          <span style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Wybierz plan treningowy</span>
-          <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="openNewPlanModal()">+ Nowy plan</button>
+    <!-- STICKY TOP REST TIMER (NIGDY NIE ZASŁANIA DOLNEJ NAWIGACJI) -->
+    <div class="timer-sticky-wrap" id="timer-bar">
+      <div class="timer-top-row">
+        <div class="timer-left">
+          <div class="timer-display" id="timer-display">01:30</div>
+          <div class="timer-info">
+            <div class="timer-ex-label" id="timer-ex-label">Przerwa</div>
+            <div class="timer-status-label" id="timer-status-label">Gotowy</div>
+          </div>
         </div>
-        <div class="plans-grid" id="plans-container"></div>
+        <div class="timer-actions">
+          <button class="btn btn-primary btn-sm" id="timer-toggle-btn" onclick="toggleTimer()">Start</button>
+          <button class="btn btn-secondary btn-sm" onclick="resetTimer()">Zeruj</button>
+          <button class="icon-btn" style="width:32px;height:32px;" onclick="toggleTimerExpand()" id="timer-expand-btn" aria-label="Rozwiń stoper">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+        </div>
       </div>
+      <div class="timer-expanded-row collapsed" id="timer-expanded">
+        <div class="timer-pills">
+          <button class="pill-sm" onclick="adjustTimer(-15)">-15s</button>
+          <button class="pill-sm" onclick="adjustTimer(15)">+15s</button>
+          <button class="pill-sm" onclick="adjustTimer(30)">+30s</button>
+        </div>
+        <label class="switch-label">
+          <input type="checkbox" id="timer-autostart-bar" onchange="setAutoStart(this.checked)" />
+          <span>Autostart po serii</span>
+        </label>
+      </div>
+    </div>
 
-      <!-- Section: Aktywny trening -->
-      <div id="panel-active-workout" style="display: none;">
-        <div class="card" style="border-color: var(--primary);">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <div style="font-size: 17px; font-weight: 800; color: #fff;" id="active-title">Trening</div>
-            <div style="display: flex; gap: 6px;">
-              <button class="btn btn-danger" style="padding: 6px 10px; font-size: 12px;" onclick="cancelWorkout()">Anuluj</button>
-              <button class="btn btn-success" style="padding: 6px 14px; font-size: 12px;" onclick="finishWorkout()">Zapisz</button>
+    <!-- MAIN VIEWS -->
+    <main class="content">
+      <!-- ==================== VIEW 1: TRENING ==================== -->
+      <section class="view active" id="view-workout">
+        <!-- Wybór planu -->
+        <div id="workout-plan-picker">
+          <div class="section-head">
+            <div class="section-title">Plany treningowe</div>
+            <button class="btn btn-secondary btn-sm" onclick="openModal('modal-new-plan')">+ Nowy plan</button>
+          </div>
+          <div class="plans-grid" id="plans-list"></div>
+        </div>
+
+        <!-- Aktywny trening -->
+        <div id="workout-active-area" style="display:none;">
+          <div class="workout-summary-bar">
+            <div class="ws-top">
+              <div>
+                <span class="ws-title" id="active-workout-title">FBW A</span>
+                <span class="ws-edit-badge" id="active-edit-badge" style="display:none;">Edycja / Kontynuacja</span>
+              </div>
+              <span style="font-size:12px;color:var(--text-muted);" id="active-workout-date"></span>
+            </div>
+            <div class="ws-metrics">
+              <div class="ws-metric-box">
+                <div class="ws-metric-lbl">Tonaż sesji</div>
+                <div class="ws-metric-val" id="active-tonnage">0 kg</div>
+              </div>
+              <div class="ws-metric-box">
+                <div class="ws-metric-lbl">Wykonane serie</div>
+                <div class="ws-metric-val" id="active-sets-progress">0 / 0</div>
+              </div>
+            </div>
+            <div class="ws-actions">
+              <button class="btn btn-primary" style="flex:1;" onclick="promptFinishWorkout()">Zakończ i zapisz trening</button>
+              <button class="btn btn-danger" onclick="promptCancelWorkout()">Anuluj</button>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
-            <div>Objętość: <span id="active-tonnage-val" style="color: var(--success); font-weight: 700;">0 kg</span></div>
-            <div>Ukończono: <span id="active-progress-val" style="color: #fff; font-weight: 700;">0 / 0</span></div>
+
+          <div id="active-exercises-container"></div>
+
+          <button class="btn btn-secondary btn-full" style="margin-bottom:12px;" onclick="openModal('modal-add-exercise')">
+            + Dodaj nowe ćwiczenie
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: CARDIO ==================== -->
+      <section class="view" id="view-cardio">
+        <div class="kpi-row-3">
+          <div class="kpi-card">
+            <div class="kpi-label">Sesje cardio</div>
+            <div class="kpi-value" id="cardio-kpi-count">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Łączny czas</div>
+            <div class="kpi-value" id="cardio-kpi-time">0 min</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Dystans</div>
+            <div class="kpi-value" id="cardio-kpi-dist">0 km</div>
           </div>
         </div>
 
-        <div id="active-exercises-list"></div>
-
-        <button class="btn btn-secondary" style="width: 100%; padding: 12px; margin-bottom: 24px;" onclick="openAddExerciseModal()">
-          + Dodaj nowe ćwiczenie do tej sesji
-        </button>
-      </div>
-    </div>
-
-    <!-- VIEW 2: HISTORIA & ANALITYKA (Z PEŁNYMI DETALAMI I WYKRESAMI) -->
-    <div id="view-history" style="display: none;">
-      <!-- Sekcja wyboru i analityki -->
-      <div class="filter-row">
-        <div>
-          <label style="font-size: 10px; color: var(--text-dim); text-transform: uppercase; font-weight: 700; margin-bottom: 4px; display: block;">Plan treningowy</label>
-          <select id="analytics-plan-select" class="select-styled" onchange="onPlanFilterChange()">
-            <!-- Wybór planu do analizy -->
-          </select>
-        </div>
-        <div>
-          <label style="font-size: 10px; color: var(--text-dim); text-transform: uppercase; font-weight: 700; margin-bottom: 4px; display: block;">Konkretne ćwiczenie</label>
-          <select id="analytics-exercise-select" class="select-styled" onchange="renderExerciseProgressionChart()">
-            <!-- Wybór ćwiczenia do analizy -->
-          </select>
-        </div>
-      </div>
-
-      <!-- KPI Summary -->
-      <div class="kpi-grid">
-        <div class="kpi-box">
-          <div class="kpi-val" id="kpi-count">0</div>
-          <div class="kpi-lbl">Treningi</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-val" id="kpi-avg-ton">0 kg</div>
-          <div class="kpi-lbl">Śr. Tonaż</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-val" id="kpi-max-ton">0 kg</div>
-          <div class="kpi-lbl">Rekord Tonażu</div>
-        </div>
-      </div>
-
-      <!-- Wykres 1: Tonaż wybranego planu w czasie -->
-      <div class="chart-box">
-        <div class="chart-header">
-          <div class="chart-title">Progres Tonażu (Objętość kg)</div>
-          <span class="chart-badge" id="chart-tonnage-tag">Plan</span>
-        </div>
-        <div id="tonnage-svg-wrapper"></div>
-      </div>
-
-      <!-- Wykres 2: Progres ciężaru w wybranym ćwiczeniu -->
-      <div class="chart-box">
-        <div class="chart-header">
-          <div class="chart-title">Maksymalny Ciężar w Ćwiczeniu</div>
-          <span class="chart-badge" style="background: rgba(16, 185, 129, 0.15); color: var(--success);" id="chart-exercise-tag">Ciężar kg</span>
-        </div>
-        <div id="exercise-svg-wrapper"></div>
-      </div>
-
-      <!-- Lista Zrealizowanych Treningów ze szczegółami każdego ćwiczenia -->
-      <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 0 10px;">
-        Zrealizowane treningi (Rozwiń, aby zobaczyć serie)
-      </div>
-      <div id="detailed-history-list"></div>
-    </div>
-
-    <!-- VIEW 3: BIEGANIE (CARDIO) -->
-    <div id="view-running" style="display: none;">
-      <div class="card">
-        <div style="font-size: 16px; font-weight: 700; margin-bottom: 12px; color: #fff;">Zapisz bieg (Cardio)</div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
-          <div>
-            <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Dystans (km)</label>
-            <input type="number" id="run-distance" value="5.0" step="0.1" class="set-input" oninput="updateRunPace()" />
+        <div class="card">
+          <div class="section-head" style="margin-bottom:10px;">
+            <div class="section-title">Nowa sesja cardio</div>
           </div>
-          <div>
-            <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Czas trwania (MM:SS)</label>
-            <div style="display: flex; gap: 4px;">
-              <input type="number" id="run-duration-min" value="28" placeholder="min" class="set-input" oninput="updateRunPace()" />
-              <input type="number" id="run-duration-sec" value="30" placeholder="sek" class="set-input" oninput="updateRunPace()" />
+
+          <div class="cardio-grid" id="cardio-type-grid"></div>
+
+          <div class="form-group" id="cardio-custom-wrap" style="display:none;">
+            <label class="form-label">Nazwa własnej aktywności</label>
+            <input type="text" id="cardio-custom-name" class="text-input" placeholder="np. Skakanka, Squash, Boks..." />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Data i godzina</label>
+            <input type="datetime-local" id="cardio-datetime" class="text-input" />
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Czas trwania (min) *</label>
+              <input type="number" id="cardio-duration" class="text-input" placeholder="30" min="1" step="1" oninput="updateCardioCalc()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Dystans (km - opcjonalnie)</label>
+              <input type="number" id="cardio-distance" class="text-input" placeholder="5.0" min="0" step="0.1" oninput="updateCardioCalc()" />
             </div>
           </div>
-        </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 13px;">
-          <span style="color: var(--text-muted);">Średnie tempo:</span>
-          <span id="run-pace-display" style="font-weight: 700; color: var(--amber);">5:42 min/km</span>
-        </div>
-        <button class="btn btn-warning" style="width: 100%; padding: 12px;" onclick="saveRunningSession()">
-          Zapisz bieg w historii
-        </button>
-      </div>
 
-      <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">
-        Historia biegów
-      </div>
-      <div id="runs-history-container"></div>
-    </div>
+          <div id="cardio-calc-box" style="display:none; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:12px; font-family:var(--mono); color:var(--green); display:flex; justify-content:space-between;">
+            <span id="cardio-pace-val">Tempo: —</span>
+            <span id="cardio-speed-val">Prędkość: —</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Śr. tętno (bpm)</label>
+              <input type="number" id="cardio-hr" class="text-input" placeholder="145" min="40" max="230" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Kalorie (kcal)</label>
+              <input type="number" id="cardio-kcal" class="text-input" placeholder="350" min="0" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Notatki</label>
+            <textarea id="cardio-notes" class="textarea-input" rows="2" placeholder="Samopoczucie, strefa tętna, trasa..."></textarea>
+          </div>
+
+          <button class="btn btn-primary btn-full" onclick="saveCardioSession()">Zapisz sesję cardio</button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: PROGRES ==================== -->
+      <section class="view" id="view-progress">
+        <!-- POZIOM 1: WYBÓR PLANU -->
+        <div class="section-head">
+          <div class="section-title">Poziom 1 — Plan treningowy</div>
+        </div>
+        <div class="pills-scroll" id="progress-plan-pills"></div>
+
+        <div class="kpi-row-2">
+          <div class="kpi-card">
+            <div class="kpi-label">Liczba sesji</div>
+            <div class="kpi-value" id="prog-plan-sessions">0</div>
+            <div class="kpi-delta neu" id="prog-plan-avg-sets">Śr. 0 serii/sesję</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Ostatni tonaż</div>
+            <div class="kpi-value" id="prog-plan-last-ton">0 kg</div>
+            <div class="kpi-delta neu" id="prog-plan-delta">Brak porównania</div>
+          </div>
+        </div>
+        <div class="kpi-card" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div class="kpi-label" style="margin-bottom:2px;">Rekord tonażu (PR)</div>
+            <div class="kpi-value" id="prog-plan-pr-ton">0 kg</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="kpi-label" style="margin-bottom:2px;">Średni tonaż</div>
+            <div class="kpi-value" style="font-size:15px;color:var(--text-muted);" id="prog-plan-avg-ton">0 kg</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div class="chart-title">Wykres planu</div>
+            <div class="chart-tooltip" id="plan-chart-tooltip">Kliknij punkt</div>
+          </div>
+          <div class="metric-tabs" id="plan-metric-tabs">
+            <button class="metric-tab active" onclick="setPlanChartMetric('tonnage')">Tonaż (kg)</button>
+            <button class="metric-tab" onclick="setPlanChartMetric('sets')">Serie</button>
+            <button class="metric-tab" onclick="setPlanChartMetric('avgWeight')">Śr. kg/seria</button>
+          </div>
+          <div class="svg-container" id="plan-chart-svg"></div>
+        </div>
+
+        <!-- POZIOM 2: WYBÓR ĆWICZENIA W RAMACH PLANU -->
+        <div class="section-head" style="margin-top:20px;">
+          <div class="section-title">Poziom 2 — Ćwiczenia w planie</div>
+        </div>
+        <div id="progress-exercise-list" style="margin-bottom:14px;"></div>
+
+        <div id="progress-exercise-detail" style="display:none;">
+          <div class="kpi-row-2">
+            <div class="kpi-card">
+              <div class="kpi-label">Szacowane 1RM (Epley)</div>
+              <div class="kpi-value" id="prog-ex-1rm">0 kg</div>
+              <div class="kpi-delta neu" id="prog-ex-diff">Progres: —</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Maks. ciężar (PR)</div>
+              <div class="kpi-value" id="prog-ex-pr">0 kg</div>
+              <div class="kpi-delta neu" id="prog-ex-best-set">Najlepsza: —</div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <div class="chart-title" id="prog-ex-chart-title">Progres ćwiczenia</div>
+              <div class="chart-tooltip" id="ex-chart-tooltip">Kliknij punkt</div>
+            </div>
+            <div class="metric-tabs" id="ex-metric-tabs">
+              <button class="metric-tab active" onclick="setExChartMetric('e1rm')">1RM (kg)</button>
+              <button class="metric-tab" onclick="setExChartMetric('maxWeight')">Maks. kg</button>
+              <button class="metric-tab" onclick="setExChartMetric('volume')">Objętość</button>
+              <button class="metric-tab" onclick="setExChartMetric('reps')">Powt.</button>
+            </div>
+            <div class="svg-container" id="ex-chart-svg"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: HISTORIA ==================== -->
+      <section class="view" id="view-history">
+        <div class="pills-scroll" id="history-filter-pills">
+          <button class="filter-pill active" onclick="setHistoryFilter('all')">Wszystkie</button>
+          <button class="filter-pill" onclick="setHistoryFilter('strength')">Siłowe</button>
+          <button class="filter-pill" onclick="setHistoryFilter('cardio')">Cardio</button>
+        </div>
+        <div id="history-list"></div>
+      </section>
+    </main>
   </div>
 
-  <!-- FIXED TIMER DOCK (BOTTOM) -->
-  <div class="timer-dock" id="timer-dock">
-    <div class="timer-main-bar">
-      <div>
-        <div class="timer-digits" id="timer-digits">01:30</div>
-        <div class="timer-exercise-name" id="timer-exercise-label">Przerwa między seriami</div>
-      </div>
-      <div class="timer-btn-group">
-        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="resetTimer()">Zeruj</button>
-        <button class="btn btn-primary" id="btn-timer-toggle" style="padding: 6px 14px; font-size: 12px;" onclick="toggleTimer()">Start</button>
-      </div>
-    </div>
-    <div class="timer-sub-bar">
-      <div class="adj-pills">
-        <button class="pill-btn" onclick="adjustTimer(-15)">-15s</button>
-        <button class="pill-btn" onclick="adjustTimer(15)">+15s</button>
-        <button class="pill-btn" onclick="adjustTimer(30)">+30s</button>
-      </div>
-      <label class="toggle-wrap">
-        <input type="checkbox" id="autostart-checkbox" onchange="onAutoStartToggle(this.checked)" />
-        <span>Autostart</span>
-      </label>
-    </div>
-  </div>
-
-  <!-- TAB BAR NAVIGATION -->
-  <nav class="tab-bar">
-    <button class="tab-btn active" id="tab-nav-workout" onclick="navigate('workout')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 5v14M2 9v6M22 9v6M6 12h12"/></svg>
+  <!-- BOTTOM NAVIGATION (4 ZAKŁADKI, ZAWSZE WIDOCZNE) -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-workout" onclick="switchTab('workout')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="6" y1="5" x2="6" y2="19"></line>
+        <line x1="18" y1="5" x2="18" y2="19"></line>
+        <line x1="2" y1="9" x2="2" y2="15"></line>
+        <line x1="22" y1="9" x2="22" y2="15"></line>
+        <line x1="6" y1="12" x2="18" y2="12"></line>
+      </svg>
       <span>Trening</span>
     </button>
-    <button class="tab-btn" id="tab-nav-history" onclick="navigate('history')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5M3.05 13A9 9 0 1 0 6 5.3L3 8"/></svg>
-      <span>Historia & Wykres</span>
+    <button class="nav-item" id="nav-cardio" onclick="switchTab('cardio')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+      </svg>
+      <span>Cardio</span>
     </button>
-    <button class="tab-btn" id="tab-nav-running" onclick="navigate('running')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="m15 11-3-1.5L9 12v6M12 9.5l3 3.5-1 7M9 12l-2 5"/></svg>
-      <span>Bieganie</span>
+    <button class="nav-item" id="nav-progress" onclick="switchTab('progress')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+      </svg>
+      <span>Progres</span>
+    </button>
+    <button class="nav-item" id="nav-history" onclick="switchTab('history')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+      <span>Historia</span>
     </button>
   </nav>
 
-  <!-- MODAL: ADD EXERCISE TO ACTIVE WORKOUT -->
-  <div class="modal-overlay" id="modal-add-exercise" onclick="if(event.target === this) closeModal('modal-add-exercise')">
-    <div class="modal-dialog">
-      <div style="font-size: 16px; font-weight: 700; margin-bottom: 12px; color: #fff;">Dodaj ćwiczenie</div>
-      <div style="margin-bottom: 10px;">
-        <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Nazwa ćwiczenia</label>
-        <input type="text" id="add-ex-name" class="set-input" placeholder="np. Wyciskanie francuskie" style="text-align: left;" />
+  <!-- ==================== MODALE ==================== -->
+  <!-- Modal: Nowy plan -->
+  <div class="modal-backdrop" id="modal-new-plan" onclick="if(event.target===this) closeModal('modal-new-plan')">
+    <div class="modal-box">
+      <div class="modal-title">Nowy plan treningowy</div>
+      <div class="form-group">
+        <label class="form-label">Nazwa planu (np. FBW C, Push, Pull)</label>
+        <input type="text" id="new-plan-name" class="text-input" placeholder="FBW C" />
       </div>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
-        <div>
-          <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Przerwa (sek.)</label>
-          <input type="number" id="add-ex-rest" class="set-input" value="60" step="15" />
-        </div>
-        <div>
-          <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Liczba serii</label>
-          <input type="number" id="add-ex-sets" class="set-input" value="3" min="1" max="10" />
-        </div>
+      <div class="form-group">
+        <label class="form-label">Krótki opis (opcjonalnie)</label>
+        <input type="text" id="new-plan-desc" class="text-input" placeholder="Wykroki, Dipsy, Podciąganie..." />
       </div>
-      <div style="display: flex; gap: 8px;">
-        <button class="btn btn-secondary" style="flex: 1; padding: 10px;" onclick="closeModal('modal-add-exercise')">Anuluj</button>
-        <button class="btn btn-primary" style="flex: 1; padding: 10px;" onclick="submitAddExercise()">Dodaj ćwiczenie</button>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" style="flex:1;" onclick="closeModal('modal-new-plan')">Anuluj</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="createCustomPlan()">Utwórz plan</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: CREATE CUSTOM WORKOUT PLAN -->
-  <div class="modal-overlay" id="modal-create-plan" onclick="if(event.target === this) closeModal('modal-create-plan')">
-    <div class="modal-dialog">
-      <div style="font-size: 16px; font-weight: 700; margin-bottom: 12px; color: #fff;">Stwórz nowy plan treningowy</div>
-      <div style="margin-bottom: 10px;">
-        <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Identyfikator (np. C, PUSH, PULL)</label>
-        <input type="text" id="create-plan-id" class="set-input" placeholder="C" style="text-align: left;" />
+  <!-- Modal: Dodaj ćwiczenie -->
+  <div class="modal-backdrop" id="modal-add-exercise" onclick="if(event.target===this) closeModal('modal-add-exercise')">
+    <div class="modal-box">
+      <div class="modal-title">Dodaj ćwiczenie</div>
+      <div class="form-group">
+        <label class="form-label">Nazwa ćwiczenia</label>
+        <input type="text" id="add-ex-name" class="text-input" placeholder="np. Wyciskanie francuskie" />
       </div>
-      <div style="margin-bottom: 10px;">
-        <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Tytuł planu</label>
-        <input type="text" id="create-plan-name" class="set-input" placeholder="FBW C (Nogi + Klatka)" style="text-align: left;" />
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Liczba serii</label>
+          <input type="number" id="add-ex-sets" class="text-input" value="3" min="1" max="12" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cel powtórzeń</label>
+          <input type="text" id="add-ex-target" class="text-input" value="10-12" />
+        </div>
       </div>
-      <div style="margin-bottom: 14px;">
-        <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Opis / Główne ćwiczenia</label>
-        <input type="text" id="create-plan-desc" class="set-input" placeholder="Wykroki, Dipsy, Podciąganie..." style="text-align: left;" />
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Czas przerwy</label>
+          <input type="number" id="add-ex-rest" class="text-input" value="60" min="5" step="5" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jednostka</label>
+          <select id="add-ex-rest-unit" class="select-input">
+            <option value="sec">Sekundy</option>
+            <option value="min">Minuty</option>
+          </select>
+        </div>
       </div>
-      <div style="display: flex; gap: 8px;">
-        <button class="btn btn-secondary" style="flex: 1; padding: 10px;" onclick="closeModal('modal-create-plan')">Anuluj</button>
-        <button class="btn btn-primary" style="flex: 1; padding: 10px;" onclick="submitCreatePlan()">Zapisz plan</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: SETTINGS & BACKUP -->
-  <div class="modal-overlay" id="modal-settings" onclick="if(event.target === this) closeModal('modal-settings')">
-    <div class="modal-dialog">
-      <div style="font-size: 16px; font-weight: 700; margin-bottom: 10px; color: #fff;">Ustawienia & Kopia zapasowa</div>
-      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">Wszystkie dane są bezpiecznie zapisane w pamięci iPhone'a.</p>
-      <button class="btn btn-secondary" style="width: 100%; padding: 10px; margin-bottom: 8px;" onclick="exportBackupJson()">
-        Pobierz kopię JSON
-      </button>
-      <label class="btn btn-secondary" style="width: 100%; padding: 10px; margin-bottom: 14px; display: flex;">
-        Wczytaj kopię z pliku JSON
-        <input type="file" accept=".json" style="display: none;" onchange="importBackupJson(event)" />
+      <label class="switch-label" style="margin-top:4px;">
+        <input type="checkbox" id="add-ex-save-template" checked />
+        <span>Zapisz też na stałe w szablonie tego planu</span>
       </label>
-      <button class="btn btn-danger" style="width: 100%; padding: 10px;" onclick="resetEntireApp()">
-        Resetuj aplikację do stanu początkowego
-      </button>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" style="flex:1;" onclick="closeModal('modal-add-exercise')">Anuluj</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="submitAddExercise()">Dodaj</button>
+      </div>
     </div>
   </div>
+
+  <!-- Modal: Zakończ trening -->
+  <div class="modal-backdrop" id="modal-finish-workout" onclick="if(event.target===this) closeModal('modal-finish-workout')">
+    <div class="modal-box">
+      <div class="modal-title">Zakończyć trening?</div>
+      <div class="modal-text" id="finish-modal-summary"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" style="flex:1;" onclick="closeModal('modal-finish-workout')">Wróć</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="confirmFinishWorkout()">Zapisz w historii</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Potwierdzenie (zamiast natywnego confirm) -->
+  <div class="modal-backdrop" id="modal-confirm" onclick="if(event.target===this) closeModal('modal-confirm')">
+    <div class="modal-box">
+      <div class="modal-title" id="confirm-title">Potwierdzenie</div>
+      <div class="modal-text" id="confirm-message">Czy na pewno chcesz wykonać tę akcję?</div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" style="flex:1;" onclick="closeModal('modal-confirm')">Anuluj</button>
+        <button class="btn btn-danger" style="flex:1;" id="confirm-ok-btn">Potwierdź</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Ustawienia & Kopia zapasowa -->
+  <div class="modal-backdrop" id="modal-settings" onclick="if(event.target===this) closeModal('modal-settings')">
+    <div class="modal-box">
+      <div class="modal-title">Ustawienia i kopia zapasowa</div>
+      <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);">
+        <span style="font-size:14px;">Autostart timera po serii</span>
+        <input type="checkbox" id="settings-autostart" style="width:18px;height:18px;accent-color:var(--green);" onchange="setAutoStart(this.checked)" />
+      </div>
+      <div class="form-group" style="padding:10px 0; border-bottom:1px solid var(--border);">
+        <button class="btn btn-secondary btn-full" onclick="testAudioChime()">Test dźwięku gongu (słuchawki)</button>
+      </div>
+      <div class="form-group" style="padding:10px 0; border-bottom:1px solid var(--border);">
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+          Dane zapisywane są równolegle w pamięci lokalnej i IndexedDB. Pobierz plik JSON, aby mieć zewnętrzną kopię.
+        </div>
+        <button class="btn btn-primary btn-full" style="margin-bottom:8px;" onclick="exportJSON()">Eksportuj kopię zapasową (JSON)</button>
+        <label class="btn btn-secondary btn-full" style="cursor:pointer;">
+          Importuj kopię z pliku (JSON)
+          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary btn-full" onclick="closeModal('modal-settings')">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
 
   <script>
-    /* ==========================================================================
-       1. GENERATOR WEKTOROWEJ IKONY DLA IPHONE SAFARI (DATA-URI PNG)
-       ========================================================================== */
-    function setupAppleTouchIcon() {
+    /* =========================================================================
+       1. DYNAMICZNA IKONA APPLE-TOUCH-ICON 180x180 (CANVAS -> PNG)
+       ========================================================================= */
+    (function generateAppleIcon() {
       try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 180;
-        canvas.height = 180;
-        const ctx = canvas.getContext('2d');
-
-        // Zaokrąglone tło grafitowe
-        ctx.fillStyle = '#090d16';
+        const c = document.createElement('canvas');
+        c.width = 180;
+        c.height = 180;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#0a0a0a';
         ctx.fillRect(0, 0, 180, 180);
 
-        // Subtelna ramka
-        ctx.strokeStyle = '#222d42';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(2, 2, 176, 176);
-
-        // Precyzyjna minimalistyczna sztanga
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4.5;
         ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
 
         // Gryf
         ctx.beginPath();
@@ -945,886 +1584,1445 @@
         ctx.lineTo(148, 90);
         ctx.stroke();
 
-        // Talerze zewnętrzne
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 5;
+        // Talerze lewe
         ctx.beginPath();
-        ctx.moveTo(48, 62);
-        ctx.lineTo(48, 118);
-        ctx.moveTo(132, 62);
-        ctx.lineTo(132, 118);
+        ctx.moveTo(46, 68);
+        ctx.lineTo(46, 112);
         ctx.stroke();
+        ctx.strokeRect(56, 72, 10, 36);
 
-        // Talerze wewnętrzne
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 6;
+        // Talerze prawe
         ctx.beginPath();
-        ctx.moveTo(60, 70);
-        ctx.lineTo(60, 110);
-        ctx.moveTo(120, 70);
-        ctx.lineTo(120, 110);
+        ctx.moveTo(134, 68);
+        ctx.lineTo(134, 112);
         ctx.stroke();
+        ctx.strokeRect(114, 72, 10, 36);
 
-        const pngUrl = canvas.toDataURL('image/png');
-        const iconEl = document.getElementById('apple-touch-icon');
-        if (iconEl) iconEl.href = pngUrl;
-      } catch(e) {}
-    }
-    setupAppleTouchIcon();
+        const link = document.getElementById('apple-touch-icon');
+        if (link) link.href = c.toDataURL('image/png');
+      } catch (e) {}
+    })();
 
-    /* ==========================================================================
-       2. WZORCOWE PLANY FBW A I FBW B
-       ========================================================================== */
-    const BASE_PLANS = {
-      'A': {
-        title: 'Trening FBW A',
-        desc: 'Goblet Squat, Wyciskanie hantli, Wyciąg, Wznosy bokiem, Gryf EZ, Allahy',
+    /* =========================================================================
+       2. DOMYŚLNE PLANY TRENINGOWE I KONFIGURACJA CARDIO
+       ========================================================================= */
+    const MASTER_KEY = 'FBW_TRACKER_MASTER_DB';
+    const IDB_NAME = 'FBWTrackerIDB';
+    const IDB_STORE = 'state';
+
+    const DEFAULT_PLANS = {
+      'FBW_A': {
+        id: 'FBW_A',
+        name: 'FBW A',
+        builtIn: true,
+        desc: 'Goblet Squat, Wyciskanie hantli płasko, Wyciąg górny, Wznosy bokiem, Sztanga EZ, Allahy',
         exercises: [
-          { name: 'Goblet Squat (przysiad z hantlem)', rest: 90, sets: 3, target: '8-10 powt.' },
-          { name: 'Wyciskanie hantli na ławce poziomej', rest: 90, sets: 3, target: '8-10 powt.' },
-          { name: 'Ściąganie drążka wyciągu do klatki', rest: 90, sets: 3, target: '10-12 powt.' },
-          { name: 'Wznosy hantli bokiem', rest: 60, sets: 3, target: '12-15 powt.' },
-          { name: 'Uginanie przedramion ze sztangą EZ', rest: 60, sets: 3, target: '8-10 powt.' },
-          { name: 'Allahy (spięcia na kolanach przy wyciągu)', rest: 60, sets: 3, target: '12-15 powt.' }
+          { name: 'Goblet Squat', sets: 3, target: '8-10', rest: 90 },
+          { name: 'Wyciskanie hantli na ławce poziomej', sets: 3, target: '8-10', rest: 90 },
+          { name: 'Ściąganie drążka wyciągu górnego do klatki', sets: 3, target: '10-12', rest: 90 },
+          { name: 'Wznosy hantli bokiem', sets: 3, target: '12-15', rest: 60 },
+          { name: 'Uginanie przedramion ze sztangą łamaną EZ', sets: 3, target: '8-10', rest: 60 },
+          { name: 'Allahy (spięcia brzucha przy wyciągu)', sets: 3, target: '12-15', rest: 60 }
         ]
       },
-      'B': {
-        title: 'Trening FBW B',
-        desc: 'RDL hantle, Wyciskanie skos 30°, Wiosłowanie, OHP hantle, Młotki, Drążek',
+      'FBW_B': {
+        id: 'FBW_B',
+        name: 'FBW B',
+        builtIn: true,
+        desc: 'RDL z hantlami, Skos dodatni 30°, Wiosłowanie hantlem, OHP siedząc, Młotki, Drążek',
         exercises: [
-          { name: 'Rumuński martwy ciąg z hantlami (RDL)', rest: 90, sets: 3, target: '8-10 powt.' },
-          { name: 'Wyciskanie hantli na skosie dodatnim (30°)', rest: 90, sets: 3, target: '8-10 powt.' },
-          { name: 'Wiosłowanie hantlem w oparciu o ławkę', rest: 75, sets: 3, target: '10-12 / str.' },
-          { name: 'Wyciskanie hantli nad głowę siedząc (OHP)', rest: 90, sets: 3, target: '8-10 powt.' },
-          { name: 'Uginanie z hantlami chwytem młotkowym', rest: 60, sets: 3, target: '10-12 powt.' },
-          { name: 'Wznosy nóg / kolan w zwisie na drążku', rest: 60, sets: 3, target: '10-12 powt.' }
+          { name: 'Rumuński martwy ciąg z hantlami (RDL)', sets: 3, target: '8-10', rest: 90 },
+          { name: 'Wyciskanie hantli na skosie dodatnim 30°', sets: 3, target: '8-10', rest: 90 },
+          { name: 'Wiosłowanie hantlem w oparciu o ławkę', sets: 3, target: '10-12', rest: 75 },
+          { name: 'Wyciskanie hantli nad głowę siedząc', sets: 3, target: '8-10', rest: 90 },
+          { name: 'Uginanie przedramion z hantlami (chwyt młotkowy)', sets: 3, target: '10-12', rest: 60 },
+          { name: 'Wznosy nóg / kolan w zwisie na drążku', sets: 3, target: '10-12', rest: 60 }
         ]
       }
     };
 
-    /* ==========================================================================
-       3. ODPOWIEDNIK AUDIO DLA BLUETOOTH / SŁUCHAWEK IPHONE
-       ========================================================================== */
-    let audioContext = null;
-    function initIOSAudio() {
-      if (!audioContext) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) {
-          audioContext = new AudioCtx();
-          const buf = audioContext.createBuffer(1, 1, 22050);
-          const src = audioContext.createBufferSource();
-          src.buffer = buf;
-          src.connect(audioContext.destination);
-          src.start(0);
-        }
-      }
-      if (audioContext && audioContext.state === 'suspended') {
-        audioContext.resume();
-      }
-    }
-    window.addEventListener('touchstart', initIOSAudio, { passive: true, once: true });
-    window.addEventListener('click', initIOSAudio, { passive: true, once: true });
+    const CARDIO_TYPES = [
+      { id: 'Bieganie', label: 'Bieganie', icon: '<circle cx="13" cy="4" r="2"/><path d="M10 17l-2 4m6-4l1 4M7 12l4-3 3 2 3-2m-6 0v5l3 1"/>' },
+      { id: 'Rower', label: 'Rower', icon: '<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>' },
+      { id: 'Wioślarz', label: 'Wioślarz', icon: '<path d="M2 18c2-1 4-1 6 0s4 1 6 0 4-1 6 0"/><path d="M5 14l7-6 5 5"/><circle cx="12" cy="5" r="1.5"/>' },
+      { id: 'Schody', label: 'Schody', icon: '<path d="M4 20h4v-4h4v-4h4V8h4"/>' },
+      { id: 'Orbitrek', label: 'Orbitrek', icon: '<ellipse cx="12" cy="16" rx="8" ry="3"/><path d="M12 13V5m-4 4 8 4"/>' },
+      { id: 'Spacer / Marsz', label: 'Spacer', icon: '<circle cx="12" cy="4" r="2"/><path d="M12 8v6l-3 6m3-6 3 6m-5-9 5 2"/>' },
+      { id: 'Pływanie', label: 'Pływanie', icon: '<path d="M2 18c2-1 4-1 6 0s4 1 6 0 4-1 6 0"/><circle cx="16" cy="7" r="2"/><path d="M6 13l4-3 4 2 3-2"/>' },
+      { id: 'Inne', label: 'Inne', icon: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>' }
+    ];
 
-    function playBeepNotification() {
-      try {
-        initIOSAudio();
-        if (!audioContext) return;
-        const now = audioContext.currentTime;
-        [880, 1046].forEach((f, idx) => {
-          const osc = audioContext.createOscillator();
-          const gain = audioContext.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, now + (idx * 0.16));
-          gain.gain.setValueAtTime(0.35, now + (idx * 0.16));
-          gain.gain.exponentialRampToValueAtTime(0.001, now + (idx * 0.16) + 0.25);
-          osc.connect(gain);
-          gain.connect(audioContext.destination);
-          osc.start(now + (idx * 0.16));
-          osc.stop(now + (idx * 0.16) + 0.26);
-        });
-      } catch(e) {}
-    }
-
-    /* ==========================================================================
-       4. STAN APLIKACJI I LOCAL STORAGE
-       ========================================================================== */
-    let store = {
-      plans: JSON.parse(JSON.stringify(BASE_PLANS)),
+    /* =========================================================================
+       3. STAN APLIKACJI I PANCERNY ZAPIS (localStorage + IndexedDB + Migracja)
+       ========================================================================= */
+    let db = {
+      plans: JSON.parse(JSON.stringify(DEFAULT_PLANS)),
       activeWorkout: null,
-      history: [],
-      runs: [],
-      autoStartTimer: false
+      history: [],     // { id, type:'strength', planId, planName, dateISO, status, totalTonnage, completedSets, totalSets, exercises }
+      cardio: [],      // { id, type:'cardio', activity, dateISO, durationMin, distanceKm, pace, speed, hr, kcal, notes }
+      settings: {
+        autoStartTimer: true
+      }
     };
 
-    const STORAGE_KEY = 'fbw_tracker_data_v4';
+    let uiState = {
+      currentTab: 'workout',
+      selectedCardioType: 'Bieganie',
+      historyFilter: 'all',
+      progressPlanId: 'FBW_A',
+      planChartMetric: 'tonnage',
+      progressExerciseName: null,
+      exChartMetric: 'e1rm',
+      timerVisibleManual: false,
+      timerExpanded: false
+    };
 
-    function loadAppStore() {
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          if (!idb.objectStoreNames.contains(IDB_STORE)) {
+            idb.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function saveToIDB(data) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          store = Object.assign(store, parsed);
+        const idb = await openIDB();
+        if (!idb) return;
+        const tx = idb.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(data, MASTER_KEY);
+      } catch (e) {}
+    }
+
+    async function loadFromIDB() {
+      try {
+        const idb = await openIDB();
+        if (!idb) return null;
+        return new Promise((resolve) => {
+          const tx = idb.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(MASTER_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function ensureBuiltInPlans() {
+      if (!db.plans || typeof db.plans !== 'object') db.plans = {};
+      if (!db.plans['FBW_A']) db.plans['FBW_A'] = JSON.parse(JSON.stringify(DEFAULT_PLANS['FBW_A']));
+      if (!db.plans['FBW_B']) db.plans['FBW_B'] = JSON.parse(JSON.stringify(DEFAULT_PLANS['FBW_B']));
+      db.plans['FBW_A'].builtIn = true;
+      db.plans['FBW_B'].builtIn = true;
+      if (!Array.isArray(db.history)) db.history = [];
+      if (!Array.isArray(db.cardio)) db.cardio = [];
+      if (!db.settings) db.settings = { autoStartTimer: true };
+    }
+
+    function migrateLegacyLocalStorage() {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || k === MASTER_KEY) continue;
+          const lower = k.toLowerCase();
+          if (lower.includes('fbw') || lower.includes('workout')) {
+            const raw = localStorage.getItem(k);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.history) && parsed.history.length > 0) {
+              parsed.history.forEach(oldW => {
+                if (!db.history.some(h => h.id === oldW.id)) {
+                  const planId = oldW.planKey === 'A' ? 'FBW_A' : (oldW.planKey === 'B' ? 'FBW_B' : (oldW.planId || 'FBW_A'));
+                  db.history.push({
+                    id: oldW.id || ('w_' + Date.now() + Math.random()),
+                    type: 'strength',
+                    planId,
+                    planName: oldW.title || oldW.planName || 'Trening',
+                    dateISO: oldW.startTime ? new Date(oldW.startTime).toISOString() : new Date().toISOString(),
+                    status: 'Ukończony',
+                    totalTonnage: oldW.totalTonnage || 0,
+                    completedSets: oldW.completedSetsCount || 0,
+                    totalSets: oldW.completedSetsCount || 0,
+                    exercises: oldW.exercises || []
+                  });
+                }
+              });
+            }
+            if (parsed && Array.isArray(parsed.runs) && parsed.runs.length > 0) {
+              parsed.runs.forEach(r => {
+                if (!db.cardio.some(c => c.id === r.id)) {
+                  db.cardio.push({
+                    id: r.id || ('c_' + Date.now() + Math.random()),
+                    type: 'cardio',
+                    activity: 'Bieganie',
+                    dateISO: new Date().toISOString(),
+                    durationMin: parseInt(r.time) || 30,
+                    distanceKm: parseFloat(r.dist) || 0,
+                    pace: r.pace || '',
+                    speed: '',
+                    hr: '',
+                    kcal: '',
+                    notes: ''
+                  });
+                }
+              });
+            }
+          }
         }
-      } catch(e) {}
-
-      // Gwarancja istnienia FBW A i FBW B
-      if (!store.plans || typeof store.plans !== 'object') store.plans = JSON.parse(JSON.stringify(BASE_PLANS));
-      if (!store.plans['A']) store.plans['A'] = JSON.parse(JSON.stringify(BASE_PLANS['A']));
-      if (!store.plans['B']) store.plans['B'] = JSON.parse(JSON.stringify(BASE_PLANS['B']));
-
-      document.getElementById('autostart-checkbox').checked = !!store.autoStartTimer;
-      renderPlansGrid();
-      if (store.activeWorkout) renderActiveWorkoutView();
-      renderDetailedHistory();
-      renderRunsList();
-      populateAnalyticsFilters();
+      } catch (e) {}
     }
 
-    function saveAppStore() {
+    function saveDB() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-      } catch(e) {}
+        localStorage.setItem(MASTER_KEY, JSON.stringify(db));
+      } catch (e) {}
+      saveToIDB(db);
     }
 
-    /* ==========================================================================
-       5. REST TIMER (PEŁNA KONTROLA)
-       ========================================================================== */
-    let timerTimer = null;
+    async function initDB() {
+      let loaded = null;
+      try {
+        const raw = localStorage.getItem(MASTER_KEY);
+        if (raw) loaded = JSON.parse(raw);
+      } catch (e) {}
+
+      if (!loaded) {
+        loaded = await loadFromIDB();
+      }
+
+      if (loaded) {
+        db = Object.assign(db, loaded);
+      } else {
+        migrateLegacyLocalStorage();
+      }
+
+      ensureBuiltInPlans();
+      saveDB();
+
+      // Synchronizuj ustawienia UI
+      document.getElementById('timer-autostart-bar').checked = !!db.settings.autoStartTimer;
+      document.getElementById('settings-autostart').checked = !!db.settings.autoStartTimer;
+
+      initCardioUI();
+      renderWorkoutView();
+      updateTimerBarVisibility();
+      refreshTimerDisplay();
+    }
+
+    /* =========================================================================
+       4. WEB AUDIO API (IOS UNLOCK + POTRÓJNY GONG NA SŁUCHAWKI)
+       ========================================================================= */
+    let audioCtx = null;
+
+    function unlockAudio() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const buf = audioCtx.createBuffer(1, 1, 22050);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(audioCtx.destination);
+        src.start(0);
+      } catch (e) {}
+    }
+
+    window.addEventListener('touchstart', unlockAudio, { passive: true, once: true });
+    window.addEventListener('click', unlockAudio, { passive: true, once: true });
+
+    function playTripleChime() {
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const notes = [880, 1046.5, 1318.5];
+        notes.forEach((freq, idx) => {
+          const t = now + idx * 0.16;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.32, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function testAudioChime() {
+      playTripleChime();
+      showToast('Odtworzono gong (880 → 1046 → 1318 Hz)');
+    }
+
+    /* =========================================================================
+       5. STICKY TOP REST TIMER (PEŁNA KONTROLA MANUALNA)
+       ========================================================================= */
+    let timerInterval = null;
     let timerSeconds = 90;
     let timerBaseSeconds = 90;
-    let timerActive = false;
+    let timerRunning = false;
+    let timerEndTimestamp = null;
 
-    function formatSeconds(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.round(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m < 10 ? '0' : ''}${m}:${r < 10 ? '0' : ''}${r}`;
     }
 
-    function refreshTimerUI() {
-      document.getElementById('timer-digits').innerText = formatSeconds(timerSeconds);
-      const btn = document.getElementById('btn-timer-toggle');
-      if (timerActive) {
-        btn.innerText = 'Pauza';
-        btn.className = 'btn btn-warning';
-      } else {
-        btn.innerText = 'Start';
-        btn.className = 'btn btn-primary';
-      }
+    function updateTimerBarVisibility() {
+      const bar = document.getElementById('timer-bar');
+      const shouldShow = (uiState.currentTab === 'workout' && !!db.activeWorkout) || timerRunning || uiState.timerVisibleManual;
+      bar.classList.toggle('visible', shouldShow);
+    }
+
+    function toggleTimerVisibilityManual() {
+      uiState.timerVisibleManual = !uiState.timerVisibleManual;
+      updateTimerBarVisibility();
+    }
+
+    function toggleTimerExpand() {
+      uiState.timerExpanded = !uiState.timerExpanded;
+      document.getElementById('timer-expanded').classList.toggle('collapsed', !uiState.timerExpanded);
+      document.getElementById('timer-expand-btn').style.transform = uiState.timerExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function refreshTimerDisplay() {
+      const disp = document.getElementById('timer-display');
+      const btn = document.getElementById('timer-toggle-btn');
+      const status = document.getElementById('timer-status-label');
+      disp.textContent = formatMMSS(timerSeconds);
+      disp.classList.toggle('running', timerRunning);
+      btn.textContent = timerRunning ? 'Pauza' : 'Start';
+      status.textContent = timerRunning ? 'Odliczanie...' : (timerSeconds === 0 ? 'Koniec przerwy' : 'Gotowy');
     }
 
     function startTimer() {
-      initIOSAudio();
+      unlockAudio();
       if (timerSeconds <= 0) timerSeconds = timerBaseSeconds;
-      timerActive = true;
-      refreshTimerUI();
-      clearInterval(timerTimer);
-      timerTimer = setInterval(() => {
-        timerSeconds--;
-        if (timerSeconds <= 0) {
-          clearInterval(timerTimer);
+      timerRunning = true;
+      timerEndTimestamp = Date.now() + timerSeconds * 1000;
+      updateTimerBarVisibility();
+      refreshTimerDisplay();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        const left = Math.ceil((timerEndTimestamp - Date.now()) / 1000);
+        if (left <= 0) {
+          clearInterval(timerInterval);
           timerSeconds = 0;
-          timerActive = false;
-          playBeepNotification();
-          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          timerRunning = false;
+          refreshTimerDisplay();
+          playTripleChime();
+          if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
+          showToast('Koniec przerwy! Czas na kolejną serię.');
+        } else {
+          timerSeconds = left;
+          refreshTimerDisplay();
         }
-        refreshTimerUI();
-      }, 1000);
+      }, 250);
     }
 
     function pauseTimer() {
-      clearInterval(timerTimer);
-      timerActive = false;
-      refreshTimerUI();
+      clearInterval(timerInterval);
+      timerRunning = false;
+      refreshTimerDisplay();
     }
 
     function toggleTimer() {
-      if (timerActive) pauseTimer();
+      if (timerRunning) pauseTimer();
       else startTimer();
     }
 
     function resetTimer() {
       pauseTimer();
       timerSeconds = timerBaseSeconds;
-      refreshTimerUI();
+      refreshTimerDisplay();
     }
 
-    function adjustTimer(sec) {
-      timerSeconds = Math.max(0, timerSeconds + sec);
-      refreshTimerUI();
+    function adjustTimer(delta) {
+      timerSeconds = Math.max(0, timerSeconds + delta);
+      if (timerRunning) {
+        timerEndTimestamp = Date.now() + timerSeconds * 1000;
+      }
+      refreshTimerDisplay();
     }
 
-    function setExerciseRest(sec, name) {
+    function triggerExerciseRest(restSec, exName) {
       pauseTimer();
-      timerBaseSeconds = sec;
-      timerSeconds = sec;
-      document.getElementById('timer-exercise-label').innerText = name;
-      refreshTimerUI();
-      if (store.autoStartTimer) startTimer();
+      timerBaseSeconds = restSec || 60;
+      timerSeconds = timerBaseSeconds;
+      document.getElementById('timer-ex-label').textContent = exName || 'Przerwa';
+      updateTimerBarVisibility();
+      refreshTimerDisplay();
+      if (db.settings.autoStartTimer) {
+        startTimer();
+      }
     }
 
-    function onAutoStartToggle(val) {
-      store.autoStartTimer = val;
-      saveAppStore();
+    function setAutoStart(val) {
+      db.settings.autoStartTimer = !!val;
+      document.getElementById('timer-autostart-bar').checked = !!val;
+      document.getElementById('settings-autostart').checked = !!val;
+      saveDB();
     }
 
-    /* ==========================================================================
-       6. OBSŁUGA TRENINGU & WIDOKU SERII
-       ========================================================================== */
-    function renderPlansGrid() {
-      const container = document.getElementById('plans-container');
+    /* =========================================================================
+       6. NAWIGACJA, MODALE I POWIADOMIENIA
+       ========================================================================= */
+    function switchTab(tab) {
+      uiState.currentTab = tab;
+      ['workout', 'cardio', 'progress', 'history'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('active', t === tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+
+      const titles = {
+        workout: 'Trening siłowy',
+        cardio: 'Aktywność cardio',
+        progress: 'Analiza progresu',
+        history: 'Historia treningów'
+      };
+      document.getElementById('header-subtitle').textContent = titles[tab] || 'Dziennik treningowy';
+
+      updateTimerBarVisibility();
+      if (tab === 'workout') renderWorkoutView();
+      if (tab === 'cardio') renderCardioKPIs();
+      if (tab === 'progress') renderProgressView();
+      if (tab === 'history') renderHistoryView();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    let confirmCallback = null;
+    function showConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        closeModal('modal-confirm');
+        if (confirmCallback) confirmCallback();
+      };
+      openModal('modal-confirm');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function formatDatePL(iso) {
+      try {
+        const d = new Date(iso);
+        return d.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+          ' · ' + d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function formatShortDate(iso) {
+      try {
+        const d = new Date(iso);
+        return d.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    /* =========================================================================
+       7. PLANY TRENINGOWE I AKTYWNY TRENING (LIVE DRAFT + KONTYNUACJA)
+       ========================================================================= */
+    function renderWorkoutView() {
+      const picker = document.getElementById('workout-plan-picker');
+      const activeArea = document.getElementById('workout-active-area');
+
+      if (!db.activeWorkout) {
+        picker.style.display = 'block';
+        activeArea.style.display = 'none';
+        renderPlansList();
+      } else {
+        picker.style.display = 'none';
+        activeArea.style.display = 'block';
+        renderActiveWorkout();
+      }
+      updateTimerBarVisibility();
+    }
+
+    function renderPlansList() {
+      const container = document.getElementById('plans-list');
       container.innerHTML = '';
-      Object.keys(store.plans).forEach(key => {
-        const p = store.plans[key];
+
+      Object.values(db.plans).forEach(plan => {
         const card = document.createElement('div');
-        card.className = `plan-card plan-${key}`;
+        card.className = 'plan-card';
         card.innerHTML = `
-          <div>
-            <div class="plan-title">${p.title}</div>
-            <div class="plan-desc">${p.desc || (p.exercises.length + ' ćwiczeń')}</div>
+          <div class="plan-card-top">
+            <div class="plan-name">${escapeHtml(plan.name)}</div>
+            <div class="plan-badge">${plan.exercises.length} ćw.</div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
-            <span style="font-size: 13px; font-weight: 700; color: var(--primary);">Rozpocznij &rarr;</span>
-            <span style="font-size: 11px; color: var(--text-muted);">${p.exercises.length} ćw.</span>
+          <div class="plan-desc">${escapeHtml(plan.desc || plan.exercises.map(e => e.name).join(', ') || 'Brak ćwiczeń — dodasz je podczas sesji')}</div>
+          <div class="plan-footer">
+            <button class="btn btn-primary btn-sm" onclick="startWorkout('${plan.id}')">Rozpocznij trening</button>
+            ${!plan.builtIn ? `<button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); promptDeletePlan('${plan.id}')">Usuń</button>` : '<span style="font-size:11px;color:var(--text-dim);">Plan bazowy</span>'}
           </div>
         `;
-        card.onclick = () => beginWorkoutSession(key);
+        card.onclick = (e) => {
+          if (e.target.tagName !== 'BUTTON') startWorkout(plan.id);
+        };
         container.appendChild(card);
       });
     }
 
-    function getPreviousExerciseRecord(exerciseName) {
-      for (const w of store.history) {
-        const found = w.exercises.find(e => e.name === exerciseName);
-        if (found && found.sets) {
-          const completed = found.sets.filter(s => s.completed && s.weight && s.reps);
-          if (completed.length > 0) return completed;
+    function createCustomPlan() {
+      const name = document.getElementById('new-plan-name').value.trim();
+      const desc = document.getElementById('new-plan-desc').value.trim();
+      if (!name) return showToast('Podaj nazwę planu');
+
+      const id = 'PLAN_' + Date.now();
+      db.plans[id] = {
+        id,
+        name,
+        builtIn: false,
+        desc: desc || 'Własny plan treningowy',
+        exercises: []
+      };
+      saveDB();
+      document.getElementById('new-plan-name').value = '';
+      document.getElementById('new-plan-desc').value = '';
+      closeModal('modal-new-plan');
+      renderPlansList();
+      showToast('Dodano plan: ' + name);
+    }
+
+    function promptDeletePlan(planId) {
+      const plan = db.plans[planId];
+      if (!plan || plan.builtIn) return;
+      showConfirm('Usunąć plan?', `Plan "${plan.name}" zostanie usunięty. Zapisana historia treningów pozostanie bez zmian.`, () => {
+        delete db.plans[planId];
+        saveDB();
+        renderPlansList();
+        showToast('Usunięto plan');
+      });
+    }
+
+    function getLastExerciseSets(exName) {
+      const sorted = [...db.history].sort((a, b) => new Date(b.dateISO) - new Date(a.dateISO));
+      for (const w of sorted) {
+        const ex = (w.exercises || []).find(e => e.name.toLowerCase() === exName.toLowerCase());
+        if (ex && Array.isArray(ex.sets)) {
+          const done = ex.sets.filter(s => s.completed && (parseFloat(s.weight) > 0 || parseInt(s.reps) > 0));
+          if (done.length > 0) return done;
         }
       }
       return null;
     }
 
-    function beginWorkoutSession(planKey) {
-      const plan = store.plans[planKey];
+    function startWorkout(planId) {
+      const plan = db.plans[planId];
       if (!plan) return;
 
-      const exercises = plan.exercises.map(item => {
-        const prevSets = getPreviousExerciseRecord(item.name);
+      const exercises = plan.exercises.map(ex => {
+        const prev = getLastExerciseSets(ex.name);
         const sets = [];
-        for (let i = 0; i < (item.sets || 3); i++) {
-          const prev = prevSets && prevSets[i] ? prevSets[i] : (prevSets && prevSets[0] ? prevSets[0] : null);
+        const count = ex.sets || 3;
+        for (let i = 0; i < count; i++) {
+          const prevSet = prev ? (prev[i] || prev[prev.length - 1]) : null;
           sets.push({
-            setNum: i + 1,
-            weight: prev ? prev.weight : '',
-            reps: prev ? prev.reps : '',
+            weight: '',
+            reps: '',
             completed: false,
-            prevNote: prev ? `${prev.weight}kg × ${prev.reps}` : null
+            prevHint: prevSet ? `${prevSet.weight || 0} kg × ${prevSet.reps || 0}` : ''
           });
         }
         return {
-          name: item.name,
-          rest: item.rest || 60,
-          target: item.target || '10-12 powt.',
-          sets: sets
+          name: ex.name,
+          rest: ex.rest || 60,
+          target: ex.target || '10-12',
+          sets
         };
       });
 
-      store.activeWorkout = {
+      db.activeWorkout = {
         id: 'w_' + Date.now(),
-        planKey: planKey,
-        title: plan.title,
-        date: new Date().toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' }),
-        startTime: Date.now(),
-        exercises: exercises
+        isEditingExisting: false,
+        planId: plan.id,
+        planName: plan.name,
+        dateISO: new Date().toISOString(),
+        exercises
       };
-
-      saveAppStore();
-      renderActiveWorkoutView();
+      saveDB();
+      renderWorkoutView();
     }
 
-    function renderActiveWorkoutView() {
-      const w = store.activeWorkout;
-      if (!w) {
-        document.getElementById('panel-choose-plan').style.display = 'block';
-        document.getElementById('panel-active-workout').style.display = 'none';
+    function computeWorkoutStats(workout) {
+      let tonnage = 0;
+      let completedSets = 0;
+      let totalSets = 0;
+      let filledUnchecked = 0;
+
+      (workout.exercises || []).forEach(ex => {
+        (ex.sets || []).forEach(s => {
+          totalSets++;
+          const w = parseFloat(s.weight) || 0;
+          const r = parseInt(s.reps) || 0;
+          if (s.completed) {
+            completedSets++;
+            tonnage += w * r;
+          } else if (w > 0 && r > 0) {
+            filledUnchecked++;
+          }
+        });
+      });
+
+      return {
+        tonnage: Math.round(tonnage),
+        completedSets,
+        totalSets,
+        filledUnchecked
+      };
+    }
+
+    function renderActiveWorkout() {
+      const w = db.activeWorkout;
+      if (!w) return;
+
+      document.getElementById('active-workout-title').textContent = w.planName;
+      document.getElementById('active-workout-date').textContent = formatDatePL(w.dateISO);
+      document.getElementById('active-edit-badge').style.display = w.isEditingExisting ? 'inline-block' : 'none';
+
+      const stats = computeWorkoutStats(w);
+      document.getElementById('active-tonnage').textContent = `${stats.tonnage.toLocaleString('pl-PL')} kg`;
+      document.getElementById('active-sets-progress').textContent = `${stats.completedSets} / ${stats.totalSets}`;
+
+      const container = document.getElementById('active-exercises-container');
+      container.innerHTML = '';
+
+      if (w.exercises.length === 0) {
+        container.innerHTML = '<div class="empty-state">Ten plan nie ma jeszcze ćwiczeń. Kliknij przycisk poniżej, aby dodać pierwsze ćwiczenie.</div>';
         return;
       }
 
-      document.getElementById('panel-choose-plan').style.display = 'none';
-      document.getElementById('panel-active-workout').style.display = 'block';
-      document.getElementById('active-title').innerText = w.title;
-
-      const listEl = document.getElementById('active-exercises-list');
-      listEl.innerHTML = '';
-
-      let totalSets = 0;
-      let completedSets = 0;
-      let sessionTonnage = 0;
-
       w.exercises.forEach((ex, exIdx) => {
-        const exCard = document.createElement('div');
-        exCard.className = 'exercise-card';
-        exCard.innerHTML = `
-          <div class="ex-header">
-            <div class="ex-name">${ex.name}</div>
-            <div class="ex-meta">${ex.rest}s przerwy</div>
+        const card = document.createElement('div');
+        card.className = 'exercise-card';
+
+        let setsHtml = `
+          <div class="sets-header">
+            <div>#</div>
+            <div>Ciężar (kg)</div>
+            <div>Powtórzenia</div>
+            <div>OK</div>
           </div>
-          <div class="ex-target-note">Cel: ${ex.target}</div>
         `;
 
-        ex.sets.forEach((set, sIdx) => {
-          totalSets++;
-          const isDone = !!set.completed;
-          if (isDone) {
-            completedSets++;
-            sessionTonnage += (parseFloat(set.weight) || 0) * (parseInt(set.reps) || 0);
-          }
-
-          const setRow = document.createElement('div');
-          setRow.className = `set-row ${isDone ? 'done' : ''}`;
-          setRow.innerHTML = `
-            <div class="set-idx">#${set.setNum}</div>
-            <div class="set-field">
-              <div class="set-field-label">
-                <span>kg</span>
-                ${set.prevNote ? `<span class="prev-chip">${set.prevNote}</span>` : ''}
-              </div>
-              <input type="number" step="0.5" class="set-input" value="${set.weight}" placeholder="0"
-                oninput="onSetInputChange(${exIdx}, ${sIdx}, 'weight', this.value)" ${isDone ? 'disabled' : ''} />
+        ex.sets.forEach((s, sIdx) => {
+          setsHtml += `
+            <div class="set-row ${s.completed ? 'done' : ''}">
+              <div class="set-num">${sIdx + 1}</div>
+              <input type="number" inputmode="decimal" step="0.5" class="num-input" value="${s.weight}" placeholder="0"
+                oninput="updateSetField(${exIdx}, ${sIdx}, 'weight', this.value)" />
+              <input type="number" inputmode="numeric" step="1" class="num-input" value="${s.reps}" placeholder="0"
+                oninput="updateSetField(${exIdx}, ${sIdx}, 'reps', this.value)" />
+              <button class="check-btn ${s.completed ? 'checked' : ''}" onclick="toggleSetComplete(${exIdx}, ${sIdx})" aria-label="Zakończ serię">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </button>
             </div>
-            <div class="set-field">
-              <div class="set-field-label">powt.</div>
-              <input type="number" step="1" class="set-input" value="${set.reps}" placeholder="0"
-                oninput="onSetInputChange(${exIdx}, ${sIdx}, 'reps', this.value)" ${isDone ? 'disabled' : ''} />
-            </div>
-            <button class="set-check-btn ${isDone ? 'checked' : ''}" onclick="toggleSetStatus(${exIdx}, ${sIdx})">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-            </button>
+            ${s.prevHint ? `<div class="prev-hint">Poprzednio: ${escapeHtml(s.prevHint)}</div>` : ''}
           `;
-          exCard.appendChild(setRow);
         });
 
-        const actions = document.createElement('div');
-        actions.style.cssText = 'display: flex; gap: 8px; margin-top: 10px;';
-        actions.innerHTML = `
-          <button class="btn btn-secondary" style="flex: 1; padding: 6px; font-size: 12px;" onclick="addSetToExercise(${exIdx})">+ Seria</button>
-          <button class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="removeExerciseFromActive(${exIdx})">Usuń ćw.</button>
+        card.innerHTML = `
+          <div class="ex-head">
+            <div class="ex-title">${escapeHtml(ex.name)}</div>
+            <button class="ex-rest-pill" onclick="triggerExerciseRest(${ex.rest}, '${escapeAttr(ex.name)}')">${ex.rest}s</button>
+          </div>
+          <div class="ex-sub">
+            <span>Cel: ${escapeHtml(ex.target || '10-12')} powt.</span>
+          </div>
+          ${setsHtml}
+          <div class="ex-footer">
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-secondary btn-sm" onclick="addSet(${exIdx})">+ Seria</button>
+              ${ex.sets.length > 1 ? `<button class="btn btn-ghost btn-sm" onclick="removeLastSet(${exIdx})">- Seria</button>` : ''}
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="promptRemoveExercise(${exIdx})">Usuń ćw.</button>
+          </div>
         `;
-        exCard.appendChild(actions);
-
-        listEl.appendChild(exCard);
+        container.appendChild(card);
       });
-
-      document.getElementById('active-tonnage-val').innerText = `${Math.round(sessionTonnage).toLocaleString()} kg`;
-      document.getElementById('active-progress-val').innerText = `${completedSets} / ${totalSets}`;
     }
 
-    function onSetInputChange(exIdx, setIdx, field, val) {
-      if (!store.activeWorkout) return;
-      store.activeWorkout.exercises[exIdx].sets[setIdx][field] = val;
-      saveAppStore();
-
-      // Przelicz live tonaż
-      let t = 0;
-      store.activeWorkout.exercises.forEach(e => {
-        e.sets.forEach(s => {
-          if (s.completed) t += (parseFloat(s.weight) || 0) * (parseInt(s.reps) || 0);
-        });
-      });
-      document.getElementById('active-tonnage-val').innerText = `${Math.round(t).toLocaleString()} kg`;
+    function updateSetField(exIdx, sIdx, field, val) {
+      if (!db.activeWorkout) return;
+      db.activeWorkout.exercises[exIdx].sets[sIdx][field] = val;
+      saveDB();
+      const stats = computeWorkoutStats(db.activeWorkout);
+      document.getElementById('active-tonnage').textContent = `${stats.tonnage.toLocaleString('pl-PL')} kg`;
     }
 
-    function toggleSetStatus(exIdx, setIdx) {
-      if (!store.activeWorkout) return;
-      const ex = store.activeWorkout.exercises[exIdx];
-      const s = ex.sets[setIdx];
-      s.completed = !s.completed;
+    function toggleSetComplete(exIdx, sIdx) {
+      if (!db.activeWorkout) return;
+      const ex = db.activeWorkout.exercises[exIdx];
+      const set = ex.sets[sIdx];
+      set.completed = !set.completed;
 
-      if (s.completed) {
-        if (!s.weight && s.prevNote) s.weight = parseFloat(s.prevNote) || '';
-        if (!s.reps) s.reps = 10;
-        setExerciseRest(ex.rest, ex.name);
+      if (set.completed) {
+        triggerExerciseRest(ex.rest, ex.name);
       }
-
-      saveAppStore();
-      renderActiveWorkoutView();
+      saveDB();
+      renderActiveWorkout();
     }
 
-    function addSetToExercise(exIdx) {
-      if (!store.activeWorkout) return;
-      const ex = store.activeWorkout.exercises[exIdx];
+    function addSet(exIdx) {
+      if (!db.activeWorkout) return;
+      const ex = db.activeWorkout.exercises[exIdx];
       const last = ex.sets[ex.sets.length - 1];
       ex.sets.push({
-        setNum: ex.sets.length + 1,
         weight: last ? last.weight : '',
         reps: last ? last.reps : '',
         completed: false,
-        prevNote: null
+        prevHint: ''
       });
-      saveAppStore();
-      renderActiveWorkoutView();
+      saveDB();
+      renderActiveWorkout();
     }
 
-    function removeExerciseFromActive(exIdx) {
-      if (!store.activeWorkout) return;
-      if (!confirm('Usunąć to ćwiczenie z bieżącej sesji?')) return;
-      store.activeWorkout.exercises.splice(exIdx, 1);
-      saveAppStore();
-      renderActiveWorkoutView();
-    }
-
-    function finishWorkout() {
-      if (!store.activeWorkout) return;
-      const w = store.activeWorkout;
-
-      // Wylicz ostateczny tonaż i ukończone serie
-      let totalTon = 0;
-      let completedSetsCount = 0;
-      w.exercises.forEach(ex => {
-        ex.sets.forEach(st => {
-          if (st.completed) {
-            completedSetsCount++;
-            totalTon += (parseFloat(st.weight) || 0) * (parseInt(st.reps) || 0);
-          }
-        });
-      });
-
-      w.totalTonnage = Math.round(totalTon);
-      w.completedSetsCount = completedSetsCount;
-
-      store.history.unshift(w);
-      store.activeWorkout = null;
-      saveAppStore();
-
-      renderActiveWorkoutView();
-      populateAnalyticsFilters();
-      renderDetailedHistory();
-      navigate('history');
-    }
-
-    function cancelWorkout() {
-      if (!confirm('Czy na pewno anulować ten trening? Wprowadzone dane nie zostaną zapisane.')) return;
-      store.activeWorkout = null;
-      saveAppStore();
-      renderActiveWorkoutView();
-    }
-
-    /* ==========================================================================
-       7. HISTORIA TRENINGÓW (ROZWIJANE KARTY Z KAŻDĄ SERIĄ)
-       ========================================================================== */
-    function renderDetailedHistory() {
-      const container = document.getElementById('detailed-history-list');
-      if (!container) return;
-
-      if (store.history.length === 0) {
-        container.innerHTML = '<div style="font-size: 13px; color: var(--text-dim); padding: 16px 0; text-align: center;">Brak zrealizowanych treningów. Zacznij swój pierwszy trening!</div>';
-        return;
-      }
-
-      container.innerHTML = store.history.map((w, wIdx) => {
-        const exercisesHtml = w.exercises.map(ex => {
-          const finishedSets = (ex.sets || []).filter(s => s.completed);
-          if (finishedSets.length === 0) return '';
-          return `
-            <div class="history-ex-item">
-              <div class="history-ex-name">${ex.name}</div>
-              <div class="history-sets-wrap">
-                ${finishedSets.map(s => `
-                  <div class="history-set-pill">
-                    Seria ${s.setNum}: <strong>${s.weight} kg</strong> × <strong>${s.reps}</strong>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          `;
-        }).filter(Boolean).join('');
-
-        return `
-          <div class="history-card" id="h-card-${w.id}">
-            <div class="history-summary" onclick="toggleHistoryDetails('${w.id}')">
-              <div>
-                <div class="history-title">${w.title}</div>
-                <div class="history-date">${w.date}</div>
-              </div>
-              <div class="history-stats">
-                <div class="history-tonnage">${(w.totalTonnage || 0).toLocaleString()} kg</div>
-                <div class="history-sets-count">${w.completedSetsCount || 0} ukończonych serii &darr;</div>
-              </div>
-            </div>
-            <div class="history-details-body" id="h-body-${w.id}">
-              ${exercisesHtml || '<div style="font-size: 11px; color: var(--text-dim);">Brak oznaczonych serii.</div>'}
-              <div style="display: flex; justify-content: flex-end; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border);">
-                <button class="btn btn-danger" style="padding: 4px 10px; font-size: 11px;" onclick="deleteWorkoutFromHistory('${w.id}')">Usuń trening</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function toggleHistoryDetails(id) {
-      const el = document.getElementById(`h-body-${id}`);
-      if (el) el.classList.toggle('open');
-    }
-
-    function deleteWorkoutFromHistory(id) {
-      if (!confirm('Czy na pewno chcesz bezpowrotnie usunąć ten trening z historii?')) return;
-      store.history = store.history.filter(w => w.id !== id);
-      saveAppStore();
-      populateAnalyticsFilters();
-      renderDetailedHistory();
-    }
-
-    /* ==========================================================================
-       8. ANALITYKA, FILTROWANIE PLANÓW I WYKRESY SVG
-       ========================================================================== */
-    function populateAnalyticsFilters() {
-      const planSelect = document.getElementById('analytics-plan-select');
-      if (!planSelect) return;
-
-      const currentPlan = planSelect.value || 'ALL';
-      const plansMap = { 'ALL': 'Wszystkie plany' };
-      Object.keys(store.plans).forEach(k => {
-        plansMap[k] = store.plans[k].title;
-      });
-
-      planSelect.innerHTML = Object.keys(plansMap).map(k => `
-        <option value="${k}" ${k === currentPlan ? 'selected' : ''}>${plansMap[k]}</option>
-      `).join('');
-
-      onPlanFilterChange();
-    }
-
-    function onPlanFilterChange() {
-      const planKey = document.getElementById('analytics-plan-select').value;
-      const exSelect = document.getElementById('analytics-exercise-select');
-      const currentEx = exSelect.value;
-
-      // Filtruj treningi według wybranego planu
-      const filteredWorkouts = planKey === 'ALL'
-        ? store.history
-        : store.history.filter(w => w.planKey === planKey);
-
-      // Aktualizacja KPI
-      const count = filteredWorkouts.length;
-      let totalVolume = 0;
-      let maxVol = 0;
-
-      filteredWorkouts.forEach(w => {
-        const t = w.totalTonnage || 0;
-        totalVolume += t;
-        if (t > maxVol) maxVol = t;
-      });
-
-      document.getElementById('kpi-count').innerText = count;
-      document.getElementById('kpi-avg-ton').innerText = count > 0 ? `${Math.round(totalVolume / count).toLocaleString()} kg` : '0 kg';
-      document.getElementById('kpi-max-ton').innerText = `${maxVol.toLocaleString()} kg`;
-      document.getElementById('chart-tonnage-tag').innerText = planKey === 'ALL' ? 'Wszystkie' : planKey;
-
-      // Wypełnij listę ćwiczeń dla tego zestawu
-      const exerciseNames = new Set();
-      if (planKey !== 'ALL' && store.plans[planKey]) {
-        store.plans[planKey].exercises.forEach(e => exerciseNames.add(e.name));
-      }
-      filteredWorkouts.forEach(w => {
-        w.exercises.forEach(e => exerciseNames.add(e.name));
-      });
-
-      if (exerciseNames.size === 0) {
-        exSelect.innerHTML = '<option value="">Brak ćwiczeń</option>';
-      } else {
-        exSelect.innerHTML = Array.from(exerciseNames).map(name => `
-          <option value="${name}" ${name === currentEx ? 'selected' : ''}>${name}</option>
-        `).join('');
-      }
-
-      renderTonnageProgressionChart(filteredWorkouts);
-      renderExerciseProgressionChart();
-    }
-
-    function renderTonnageProgressionChart(workoutsList) {
-      const container = document.getElementById('tonnage-svg-wrapper');
-      if (!container) return;
-
-      const items = [...workoutsList].reverse().slice(-10); // Ostatnie 10 sesji
-      if (items.length < 2) {
-        container.innerHTML = '<div style="font-size: 12px; color: var(--text-dim); padding: 30px 0; text-align: center;">Zrealizuj min. 2 sesje tego planu, aby zobaczyć krzywą tonażu.</div>';
-        return;
-      }
-
-      const points = items.map((w, idx) => ({
-        date: w.date.slice(0, 5),
-        val: w.totalTonnage || 0,
-        idx
-      }));
-
-      const maxVal = Math.max(...points.map(p => p.val), 100);
-      const minVal = Math.min(...points.map(p => p.val), 0);
-      const w = 340, h = 150, pad = 30;
-
-      const getX = (i) => pad + (i / (points.length - 1)) * (w - pad * 2);
-      const getY = (v) => h - pad - ((v - minVal) / (maxVal - minVal || 1)) * (h - pad * 2);
-
-      let pathD = '';
-      points.forEach((p, i) => {
-        const x = getX(i), y = getY(p.val);
-        pathD += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
-      });
-
-      let svg = `
-        <svg viewBox="0 0 ${w} ${h}" class="svg-chart">
-          <line x1="${pad}" y1="${getY(minVal)}" x2="${w - pad}" y2="${getY(minVal)}" stroke="#222d42" stroke-width="1"/>
-          <line x1="${pad}" y1="${getY(maxVal)}" x2="${w - pad}" y2="${getY(maxVal)}" stroke="#222d42" stroke-width="1" stroke-dasharray="3"/>
-          <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
-      `;
-
-      points.forEach((p, i) => {
-        const x = getX(i), y = getY(p.val);
-        svg += `
-          <circle cx="${x}" cy="${y}" r="4" fill="#38bdf8" />
-          <text x="${x}" y="${y - 8}" fill="#f1f5f9" font-size="9" text-anchor="middle" font-weight="700">${Math.round(p.val)}</text>
-          <text x="${x}" y="${h - 8}" fill="#8b9bb4" font-size="8" text-anchor="middle">${p.date}</text>
-        `;
-      });
-
-      svg += '</svg>';
-      container.innerHTML = svg;
-    }
-
-    function renderExerciseProgressionChart() {
-      const container = document.getElementById('exercise-svg-wrapper');
-      const exName = document.getElementById('analytics-exercise-select').value;
-      if (!container) return;
-
-      if (!exName) {
-        container.innerHTML = '<div style="font-size: 12px; color: var(--text-dim); padding: 30px 0; text-align: center;">Wybierz ćwiczenie powyżej.</div>';
-        return;
-      }
-
-      document.getElementById('chart-exercise-tag').innerText = exName.split('(')[0].trim();
-
-      const points = [];
-      [...store.history].reverse().forEach(w => {
-        const ex = w.exercises.find(e => e.name === exName);
-        if (ex && ex.sets) {
-          let maxW = 0;
-          ex.sets.forEach(s => {
-            if (s.completed && parseFloat(s.weight) > maxW) maxW = parseFloat(s.weight);
-          });
-          if (maxW > 0) points.push({ date: w.date.slice(0, 5), val: maxW });
-        }
-      });
-
-      if (points.length < 2) {
-        container.innerHTML = '<div style="font-size: 12px; color: var(--text-dim); padding: 30px 0; text-align: center;">Zanotuj min. 2 sesje z podanym ciężarem dla tego ćwiczenia.</div>';
-        return;
-      }
-
-      const maxVal = Math.max(...points.map(p => p.val));
-      const minVal = Math.min(...points.map(p => p.val));
-      const w = 340, h = 150, pad = 30;
-
-      const getX = (i) => pad + (i / (points.length - 1)) * (w - pad * 2);
-      const getY = (v) => h - pad - ((v - minVal) / (maxVal - minVal || 1)) * (h - pad * 2);
-
-      let pathD = '';
-      points.forEach((p, i) => {
-        const x = getX(i), y = getY(p.val);
-        pathD += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
-      });
-
-      let svg = `
-        <svg viewBox="0 0 ${w} ${h}" class="svg-chart">
-          <line x1="${pad}" y1="${getY(minVal)}" x2="${w - pad}" y2="${getY(minVal)}" stroke="#222d42" stroke-width="1"/>
-          <path d="${pathD}" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
-      `;
-
-      points.forEach((p, i) => {
-        const x = getX(i), y = getY(p.val);
-        svg += `
-          <circle cx="${x}" cy="${y}" r="4" fill="#10b981" />
-          <text x="${x}" y="${y - 8}" fill="#f1f5f9" font-size="9" text-anchor="middle" font-weight="700">${p.val}kg</text>
-          <text x="${x}" y="${h - 8}" fill="#8b9bb4" font-size="8" text-anchor="middle">${p.date}</text>
-        `;
-      });
-
-      svg += '</svg>';
-      container.innerHTML = svg;
-    }
-
-    /* ==========================================================================
-       9. MODUŁ BIEGANIA
-       ========================================================================== */
-    function updateRunPace() {
-      const dist = parseFloat(document.getElementById('run-distance').value) || 0;
-      const min = parseInt(document.getElementById('run-duration-min').value) || 0;
-      const sec = parseInt(document.getElementById('run-duration-sec').value) || 0;
-      const totalSec = (min * 60) + sec;
-      const badge = document.getElementById('run-pace-display');
-
-      if (dist > 0 && totalSec > 0) {
-        const pace = totalSec / dist;
-        const pM = Math.floor(pace / 60);
-        const pS = Math.round(pace % 60);
-        badge.innerText = `${pM}:${pS < 10 ? '0' : ''}${pS} min/km`;
-      } else {
-        badge.innerText = '— min/km';
+    function removeLastSet(exIdx) {
+      if (!db.activeWorkout) return;
+      const ex = db.activeWorkout.exercises[exIdx];
+      if (ex.sets.length > 1) {
+        ex.sets.pop();
+        saveDB();
+        renderActiveWorkout();
       }
     }
 
-    function saveRunningSession() {
-      const dist = parseFloat(document.getElementById('run-distance').value) || 0;
-      const min = parseInt(document.getElementById('run-duration-min').value) || 0;
-      const sec = parseInt(document.getElementById('run-duration-sec').value) || 0;
-
-      if (dist <= 0) return alert('Wprowadź prawidłowy dystans biegu!');
-
-      store.runs.unshift({
-        id: 'r_' + Date.now(),
-        date: new Date().toLocaleDateString('pl-PL'),
-        dist: dist,
-        time: `${min}m ${sec < 10 ? '0' : ''}${sec}s`,
-        pace: document.getElementById('run-pace-display').innerText
+    function promptRemoveExercise(exIdx) {
+      if (!db.activeWorkout) return;
+      const name = db.activeWorkout.exercises[exIdx].name;
+      showConfirm('Usunąć ćwiczenie?', `Usunąć "${name}" z bieżącej sesji?`, () => {
+        db.activeWorkout.exercises.splice(exIdx, 1);
+        saveDB();
+        renderActiveWorkout();
       });
-
-      saveAppStore();
-      renderRunsList();
-      alert('Bieg zapisany pomyślnie!');
     }
 
-    function renderRunsList() {
-      const container = document.getElementById('runs-history-container');
-      if (!container) return;
-      if (store.runs.length === 0) {
-        container.innerHTML = '<div style="font-size: 12px; color: var(--text-dim); padding: 12px 0;">Brak zapisanych biegów.</div>';
-        return;
-      }
-
-      container.innerHTML = store.runs.map(r => `
-        <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; margin-bottom: 8px;">
-          <div>
-            <div style="font-size: 15px; font-weight: 700; color: var(--amber);">${r.dist} km <span style="font-size: 12px; color: #fff;">(${r.time})</span></div>
-            <div style="font-size: 11px; color: var(--text-muted);">${r.date}</div>
-          </div>
-          <div style="font-size: 13px; font-weight: 700; color: #fff;">${r.pace}</div>
-        </div>
-      `).join('');
-    }
-
-    /* ==========================================================================
-       10. NAWIGACJA, MODALE I KOPIE ZAPASOWE
-       ========================================================================== */
-    function navigate(tab) {
-      document.getElementById('view-workout').style.display = tab === 'workout' ? 'block' : 'none';
-      document.getElementById('view-history').style.display = tab === 'history' ? 'block' : 'none';
-      document.getElementById('view-running').style.display = tab === 'running' ? 'block' : 'none';
-
-      document.getElementById('tab-nav-workout').className = `tab-btn ${tab === 'workout' ? 'active' : ''}`;
-      document.getElementById('tab-nav-history').className = `tab-btn ${tab === 'history' ? 'active' : ''}`;
-      document.getElementById('tab-nav-running').className = `tab-btn ${tab === 'running' ? 'active' : ''}`;
-
-      if (tab === 'history') {
-        populateAnalyticsFilters();
-        renderDetailedHistory();
-      }
-    }
-
-    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-
-    function openAddExerciseModal() { openModal('modal-add-exercise'); }
     function submitAddExercise() {
-      const name = (document.getElementById('add-ex-name').value || '').trim();
-      const rest = parseInt(document.getElementById('add-ex-rest').value) || 60;
-      const setsCount = parseInt(document.getElementById('add-ex-sets').value) || 3;
+      const name = document.getElementById('add-ex-name').value.trim();
+      const setsCount = Math.max(1, parseInt(document.getElementById('add-ex-sets').value) || 3);
+      const target = document.getElementById('add-ex-target').value.trim() || '10-12';
+      const restRaw = Math.max(5, parseInt(document.getElementById('add-ex-rest').value) || 60);
+      const unit = document.getElementById('add-ex-rest-unit').value;
+      const restSec = unit === 'min' ? restRaw * 60 : restRaw;
+      const saveToTemplate = document.getElementById('add-ex-save-template').checked;
 
-      if (!name) return alert('Podaj nazwę ćwiczenia!');
+      if (!name) return showToast('Podaj nazwę ćwiczenia');
 
-      const newSets = [];
+      const sets = [];
       for (let i = 0; i < setsCount; i++) {
-        newSets.push({ setNum: i + 1, weight: '', reps: '', completed: false, prevNote: null });
+        sets.push({ weight: '', reps: '', completed: false, prevHint: '' });
       }
 
-      if (store.activeWorkout) {
-        store.activeWorkout.exercises.push({
-          name: name,
-          rest: rest,
-          target: '10-12 powt.',
-          sets: newSets
-        });
-        saveAppStore();
-        renderActiveWorkoutView();
+      if (db.activeWorkout) {
+        db.activeWorkout.exercises.push({ name, rest: restSec, target, sets });
+        if (saveToTemplate && db.plans[db.activeWorkout.planId]) {
+          const plan = db.plans[db.activeWorkout.planId];
+          if (!plan.exercises.some(e => e.name.toLowerCase() === name.toLowerCase())) {
+            plan.exercises.push({ name, sets: setsCount, target, rest: restSec });
+          }
+        }
+        saveDB();
+        renderActiveWorkout();
       }
 
       document.getElementById('add-ex-name').value = '';
       closeModal('modal-add-exercise');
+      showToast('Dodano ćwiczenie');
     }
 
-    function openNewPlanModal() { openModal('modal-create-plan'); }
-    function submitCreatePlan() {
-      const id = (document.getElementById('create-plan-id').value || '').trim().toUpperCase();
-      const name = (document.getElementById('create-plan-name').value || '').trim();
-      const desc = (document.getElementById('create-plan-desc').value || '').trim();
+    function promptFinishWorkout() {
+      if (!db.activeWorkout) return;
+      const stats = computeWorkoutStats(db.activeWorkout);
+      let msg = `Wykonane serie: ${stats.completedSets} / ${stats.totalSets}. Tonaż: ${stats.tonnage.toLocaleString('pl-PL')} kg.`;
+      if (stats.filledUnchecked > 0) {
+        msg += ` Wykryto ${stats.filledUnchecked} wypełnione serie bez zaznaczonego ptaszka — zostaną automatycznie zaliczone jako wykonane.`;
+      }
+      if (stats.completedSets + stats.filledUnchecked < stats.totalSets) {
+        msg += ` Trening zostanie zapisany jako „Częściowy” — w każdej chwili możesz go kontynuować z zakładki Historia.`;
+      }
+      document.getElementById('finish-modal-summary').textContent = msg;
+      openModal('modal-finish-workout');
+    }
 
-      if (!id || !name) return alert('Wpisz nazwę i identyfikator planu!');
-      if (store.plans[id]) return alert('Plan o tym ID już istnieje!');
+    function confirmFinishWorkout() {
+      if (!db.activeWorkout) return;
+      const w = db.activeWorkout;
 
-      store.plans[id] = {
-        title: name,
-        desc: desc,
-        exercises: []
+      // Automatycznie zalicz wypełnione serie, w których użytkownik zapomniał kliknąć ptaszka
+      w.exercises.forEach(ex => {
+        ex.sets.forEach(s => {
+          const wt = parseFloat(s.weight) || 0;
+          const rp = parseInt(s.reps) || 0;
+          if (!s.completed && wt > 0 && rp > 0) {
+            s.completed = true;
+          }
+        });
+      });
+
+      const stats = computeWorkoutStats(w);
+      const status = (stats.totalSets > 0 && stats.completedSets >= stats.totalSets) ? 'Ukończony' : 'Częściowy';
+
+      const record = {
+        id: w.id,
+        type: 'strength',
+        planId: w.planId,
+        planName: w.planName,
+        dateISO: w.dateISO,
+        status,
+        totalTonnage: stats.tonnage,
+        completedSets: stats.completedSets,
+        totalSets: stats.totalSets,
+        exercises: JSON.parse(JSON.stringify(w.exercises))
       };
 
-      saveAppStore();
-      renderPlansGrid();
-      closeModal('modal-create-plan');
+      const existingIdx = db.history.findIndex(item => item.id === record.id);
+      if (existingIdx >= 0) {
+        db.history[existingIdx] = record;
+      } else {
+        db.history.unshift(record);
+      }
+
+      db.activeWorkout = null;
+      pauseTimer();
+      saveDB();
+      closeModal('modal-finish-workout');
+      showToast(`Zapisano (${status}) — ${stats.tonnage.toLocaleString('pl-PL')} kg`);
+      switchTab('history');
     }
 
-    function openSettingsModal() { openModal('modal-settings'); }
-    function closeSettingsModal() { closeModal('modal-settings'); }
+    function promptCancelWorkout() {
+      showConfirm('Anulować trening?', 'Bieżące niezapisane zmiany zostaną odrzucone.', () => {
+        db.activeWorkout = null;
+        pauseTimer();
+        saveDB();
+        renderWorkoutView();
+        showToast('Anulowano trening');
+      });
+    }
 
-    function exportBackupJson() {
-      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+    function resumeWorkoutFromHistory(workoutId) {
+      const target = db.history.find(h => h.id === workoutId);
+      if (!target) return;
+
+      const doResume = () => {
+        db.activeWorkout = {
+          id: target.id,
+          isEditingExisting: true,
+          planId: target.planId,
+          planName: target.planName,
+          dateISO: target.dateISO,
+          exercises: JSON.parse(JSON.stringify(target.exercises || []))
+        };
+        saveDB();
+        switchTab('workout');
+        showToast('Wznowiono trening z historii');
+      };
+
+      if (db.activeWorkout) {
+        showConfirm('Zastąpić aktywny trening?', 'Masz już otwarty aktywny trening. Czy chcesz go zastąpić treningiem z historii?', doResume);
+      } else {
+        doResume();
+      }
+    }
+
+    /* =========================================================================
+       8. MODUŁ CARDIO
+       ========================================================================= */
+    function initCardioUI() {
+      const grid = document.getElementById('cardio-type-grid');
+      grid.innerHTML = CARDIO_TYPES.map(t => `
+        <button class="cardio-tile ${t.id === uiState.selectedCardioType ? 'selected' : ''}" onclick="selectCardioType('${t.id}')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg>
+          <span>${t.label}</span>
+        </button>
+      `).join('');
+
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      document.getElementById('cardio-datetime').value = now.toISOString().slice(0, 16);
+      renderCardioKPIs();
+    }
+
+    function selectCardioType(id) {
+      uiState.selectedCardioType = id;
+      document.getElementById('cardio-custom-wrap').style.display = id === 'Inne' ? 'block' : 'none';
+      initCardioUI();
+    }
+
+    function updateCardioCalc() {
+      const dur = parseFloat(document.getElementById('cardio-duration').value) || 0;
+      const dist = parseFloat(document.getElementById('cardio-distance').value) || 0;
+      const box = document.getElementById('cardio-calc-box');
+
+      if (dur > 0 && dist > 0) {
+        const paceMin = dur / dist;
+        const pM = Math.floor(paceMin);
+        const pS = Math.round((paceMin - pM) * 60);
+        const speed = (dist / (dur / 60)).toFixed(1);
+        document.getElementById('cardio-pace-val').textContent = `Tempo: ${pM}:${pS < 10 ? '0' : ''}${pS} min/km`;
+        document.getElementById('cardio-speed-val').textContent = `Prędkość: ${speed} km/h`;
+        box.style.display = 'flex';
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    function saveCardioSession() {
+      const activity = uiState.selectedCardioType === 'Inne'
+        ? (document.getElementById('cardio-custom-name').value.trim() || 'Inne cardio')
+        : uiState.selectedCardioType;
+      const dtVal = document.getElementById('cardio-datetime').value;
+      const durationMin = parseFloat(document.getElementById('cardio-duration').value) || 0;
+      const distanceKm = parseFloat(document.getElementById('cardio-distance').value) || 0;
+      const hr = document.getElementById('cardio-hr').value.trim();
+      const kcal = document.getElementById('cardio-kcal').value.trim();
+      const notes = document.getElementById('cardio-notes').value.trim();
+
+      if (durationMin <= 0) return showToast('Podaj czas trwania w minutach');
+
+      let pace = '';
+      let speed = '';
+      if (distanceKm > 0) {
+        const paceMin = durationMin / distanceKm;
+        const pM = Math.floor(paceMin);
+        const pS = Math.round((paceMin - pM) * 60);
+        pace = `${pM}:${pS < 10 ? '0' : ''}${pS} min/km`;
+        speed = `${(distanceKm / (durationMin / 60)).toFixed(1)} km/h`;
+      }
+
+      db.cardio.unshift({
+        id: 'c_' + Date.now(),
+        type: 'cardio',
+        activity,
+        dateISO: dtVal ? new Date(dtVal).toISOString() : new Date().toISOString(),
+        durationMin,
+        distanceKm,
+        pace,
+        speed,
+        hr,
+        kcal,
+        notes
+      });
+
+      saveDB();
+      document.getElementById('cardio-duration').value = '';
+      document.getElementById('cardio-distance').value = '';
+      document.getElementById('cardio-hr').value = '';
+      document.getElementById('cardio-kcal').value = '';
+      document.getElementById('cardio-notes').value = '';
+      updateCardioCalc();
+      renderCardioKPIs();
+      showToast('Zapisano sesję cardio');
+    }
+
+    function renderCardioKPIs() {
+      const count = db.cardio.length;
+      const totalMin = db.cardio.reduce((acc, c) => acc + (parseFloat(c.durationMin) || 0), 0);
+      const totalDist = db.cardio.reduce((acc, c) => acc + (parseFloat(c.distanceKm) || 0), 0);
+
+      document.getElementById('cardio-kpi-count').textContent = count;
+      document.getElementById('cardio-kpi-time').textContent = `${Math.round(totalMin)} min`;
+      document.getElementById('cardio-kpi-dist').textContent = `${totalDist.toFixed(1)} km`;
+    }
+
+    /* =========================================================================
+       9. HIERARCHICZNA ANALIZA PROGRESU (POZIOM 1: PLAN -> POZIOM 2: ĆWICZENIE)
+       ========================================================================= */
+    function renderProgressView() {
+      const pillsEl = document.getElementById('progress-plan-pills');
+      const planKeys = Object.keys(db.plans);
+      if (uiState.progressPlanId !== 'ALL' && !db.plans[uiState.progressPlanId]) {
+        uiState.progressPlanId = planKeys[0] || 'ALL';
+      }
+
+      let html = planKeys.map(k => `
+        <button class="filter-pill ${uiState.progressPlanId === k ? 'active' : ''}" onclick="selectProgressPlan('${k}')">${escapeHtml(db.plans[k].name)}</button>
+      `).join('');
+      html += `<button class="filter-pill ${uiState.progressPlanId === 'ALL' ? 'active' : ''}" onclick="selectProgressPlan('ALL')">Wszystkie</button>`;
+      pillsEl.innerHTML = html;
+
+      renderPlanAnalytics();
+      renderPlanExerciseSelector();
+    }
+
+    function selectProgressPlan(planId) {
+      uiState.progressPlanId = planId;
+      uiState.progressExerciseName = null;
+      renderProgressView();
+    }
+
+    function setPlanChartMetric(metric) {
+      uiState.planChartMetric = metric;
+      const btns = document.querySelectorAll('#plan-metric-tabs .metric-tab');
+      const map = ['tonnage', 'sets', 'avgWeight'];
+      btns.forEach((b, i) => b.classList.toggle('active', map[i] === metric));
+      renderPlanAnalytics();
+    }
+
+    function setExChartMetric(metric) {
+      uiState.exChartMetric = metric;
+      const btns = document.querySelectorAll('#ex-metric-tabs .metric-tab');
+      const map = ['e1rm', 'maxWeight', 'volume', 'reps'];
+      btns.forEach((b, i) => b.classList.toggle('active', map[i] === metric));
+      renderExerciseAnalytics();
+    }
+
+    function getFilteredStrengthWorkouts() {
+      const list = uiState.progressPlanId === 'ALL'
+        ? db.history
+        : db.history.filter(w => w.planId === uiState.progressPlanId);
+      return [...list].sort((a, b) => new Date(a.dateISO) - new Date(b.dateISO));
+    }
+
+    function renderPlanAnalytics() {
+      const list = getFilteredStrengthWorkouts();
+      const count = list.length;
+
+      let sumTon = 0, maxTon = 0, sumSets = 0;
+      list.forEach(w => {
+        const t = w.totalTonnage || 0;
+        sumTon += t;
+        if (t > maxTon) maxTon = t;
+        sumSets += (w.completedSets || 0);
+      });
+
+      document.getElementById('prog-plan-sessions').textContent = count;
+      document.getElementById('prog-plan-avg-sets').textContent = `Śr. ${count ? (sumSets / count).toFixed(1) : 0} serii/sesję`;
+      document.getElementById('prog-plan-pr-ton').textContent = `${maxTon.toLocaleString('pl-PL')} kg`;
+      document.getElementById('prog-plan-avg-ton').textContent = `${count ? Math.round(sumTon / count).toLocaleString('pl-PL') : 0} kg`;
+
+      const lastW = list[list.length - 1];
+      const prevW = list[list.length - 2];
+      document.getElementById('prog-plan-last-ton').textContent = lastW ? `${(lastW.totalTonnage || 0).toLocaleString('pl-PL')} kg` : '0 kg';
+
+      const deltaEl = document.getElementById('prog-plan-delta');
+      if (lastW && prevW && prevW.totalTonnage > 0) {
+        const pct = ((lastW.totalTonnage - prevW.totalTonnage) / prevW.totalTonnage) * 100;
+        const sign = pct >= 0 ? '+' : '';
+        deltaEl.textContent = `${sign}${pct.toFixed(1)}% vs poprz.`;
+        deltaEl.className = 'kpi-delta ' + (pct > 0 ? 'pos' : (pct < 0 ? 'neg' : 'neu'));
+      } else {
+        deltaEl.textContent = 'Brak porównania';
+        deltaEl.className = 'kpi-delta neu';
+      }
+
+      const points = list.slice(-12).map(w => {
+        let val = 0;
+        let unit = 'kg';
+        if (uiState.planChartMetric === 'tonnage') {
+          val = w.totalTonnage || 0;
+        } else if (uiState.planChartMetric === 'sets') {
+          val = w.completedSets || 0;
+          unit = 'serii';
+        } else {
+          // Śr. ciężar na serię
+          let wSum = 0, c = 0;
+          (w.exercises || []).forEach(e => (e.sets || []).forEach(s => {
+            if (s.completed && parseFloat(s.weight) > 0) { wSum += parseFloat(s.weight); c++; }
+          }));
+          val = c > 0 ? +(wSum / c).toFixed(1) : 0;
+        }
+        return { label: formatShortDate(w.dateISO), value: val, unit, fullDate: formatDatePL(w.dateISO) };
+      });
+
+      renderInteractiveSVG('plan-chart-svg', 'plan-chart-tooltip', points, '#ffffff', 'Zrealizuj min. 2 treningi w tym planie, aby zobaczyć wykres.');
+    }
+
+    function calcEpley1RM(weight, reps) {
+      if (!weight || weight <= 0) return 0;
+      if (!reps || reps <= 1) return weight;
+      return +(weight * (1 + reps / 30)).toFixed(1);
+    }
+
+    function renderPlanExerciseSelector() {
+      const container = document.getElementById('progress-exercise-list');
+      const list = getFilteredStrengthWorkouts();
+      const exSet = new Set();
+
+      if (uiState.progressPlanId !== 'ALL' && db.plans[uiState.progressPlanId]) {
+        db.plans[uiState.progressPlanId].exercises.forEach(e => exSet.add(e.name));
+      }
+      list.forEach(w => (w.exercises || []).forEach(e => exSet.add(e.name)));
+
+      const names = Array.from(exSet);
+      if (names.length === 0) {
+        container.innerHTML = '<div class="empty-state">Brak ćwiczeń do analizy.</div>';
+        document.getElementById('progress-exercise-detail').style.display = 'none';
+        return;
+      }
+
+      if (!uiState.progressExerciseName || !names.includes(uiState.progressExerciseName)) {
+        uiState.progressExerciseName = names[0];
+      }
+
+      container.innerHTML = names.map(name => {
+        let bestW = 0, best1RM = 0;
+        db.history.forEach(w => {
+          const ex = (w.exercises || []).find(e => e.name === name);
+          if (ex) {
+            (ex.sets || []).forEach(s => {
+              if (s.completed) {
+                const wt = parseFloat(s.weight) || 0;
+                const rp = parseInt(s.reps) || 0;
+                if (wt > bestW) bestW = wt;
+                const e1 = calcEpley1RM(wt, rp);
+                if (e1 > best1RM) best1RM = e1;
+              }
+            });
+          }
+        });
+        const prText = bestW > 0 ? `PR ${bestW}kg · 1RM ${best1RM}kg` : 'Brak danych';
+        return `
+          <div class="ex-list-item ${uiState.progressExerciseName === name ? 'selected' : ''}" onclick="selectProgressExercise('${escapeAttr(name)}')">
+            <div class="ex-list-name">${escapeHtml(name)}</div>
+            <div class="ex-list-pr">${prText}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('progress-exercise-detail').style.display = 'block';
+      renderExerciseAnalytics();
+    }
+
+    function selectProgressExercise(name) {
+      uiState.progressExerciseName = name;
+      renderPlanExerciseSelector();
+    }
+
+    function renderExerciseAnalytics() {
+      const exName = uiState.progressExerciseName;
+      if (!exName) return;
+
+      document.getElementById('prog-ex-chart-title').textContent = exName;
+      const sorted = [...db.history].sort((a, b) => new Date(a.dateISO) - new Date(b.dateISO));
+
+      const sessions = [];
+      let overallPR = 0, overall1RM = 0, bestSetStr = '—', bestSetScore = 0;
+
+      sorted.forEach(w => {
+        const ex = (w.exercises || []).find(e => e.name === exName);
+        if (!ex) return;
+        let maxW = 0, max1RM = 0, vol = 0, repsSum = 0;
+        (ex.sets || []).forEach(s => {
+          if (!s.completed) return;
+          const wt = parseFloat(s.weight) || 0;
+          const rp = parseInt(s.reps) || 0;
+          if (wt > maxW) maxW = wt;
+          const e1 = calcEpley1RM(wt, rp);
+          if (e1 > max1RM) max1RM = e1;
+          vol += wt * rp;
+          repsSum += rp;
+          if (e1 > bestSetScore) {
+            bestSetScore = e1;
+            bestSetStr = `${wt} kg × ${rp}`;
+          }
+        });
+        if (maxW > 0 || repsSum > 0) {
+          if (maxW > overallPR) overallPR = maxW;
+          if (max1RM > overall1RM) overall1RM = max1RM;
+          sessions.push({ dateISO: w.dateISO, maxW, max1RM, vol: Math.round(vol), repsSum });
+        }
+      });
+
+      document.getElementById('prog-ex-1rm').textContent = `${overall1RM} kg`;
+      document.getElementById('prog-ex-pr').textContent = `${overallPR} kg`;
+      document.getElementById('prog-ex-best-set').textContent = `Najlepsza: ${bestSetStr}`;
+
+      const diffEl = document.getElementById('prog-ex-diff');
+      if (sessions.length >= 2) {
+        const diff = +(sessions[sessions.length - 1].max1RM - sessions[0].max1RM).toFixed(1);
+        diffEl.textContent = `Od 1. sesji: ${diff >= 0 ? '+' : ''}${diff} kg`;
+        diffEl.className = 'kpi-delta ' + (diff > 0 ? 'pos' : (diff < 0 ? 'neg' : 'neu'));
+      } else {
+        diffEl.textContent = 'Od 1. sesji: —';
+        diffEl.className = 'kpi-delta neu';
+      }
+
+      const points = sessions.slice(-12).map(s => {
+        let val = s.max1RM, unit = 'kg';
+        if (uiState.exChartMetric === 'maxWeight') val = s.maxW;
+        else if (uiState.exChartMetric === 'volume') val = s.vol;
+        else if (uiState.exChartMetric === 'reps') { val = s.repsSum; unit = 'powt.'; }
+        return { label: formatShortDate(s.dateISO), value: val, unit, fullDate: formatDatePL(s.dateISO) };
+      });
+
+      renderInteractiveSVG('ex-chart-svg', 'ex-chart-tooltip', points, '#22c55e', 'Zapisz min. 2 sesje z tym ćwiczeniem, aby zobaczyć wykres.');
+    }
+
+    function renderInteractiveSVG(containerId, tooltipId, points, strokeColor, emptyText) {
+      const container = document.getElementById(containerId);
+      const tooltip = document.getElementById(tooltipId);
+      tooltip.textContent = 'Kliknij punkt';
+
+      if (!points || points.length < 2) {
+        container.innerHTML = `<div class="empty-state">${emptyText}</div>`;
+        return;
+      }
+
+      const W = 340, H = 165, padL = 24, padR = 24, padT = 26, padB = 26;
+      const vals = points.map(p => p.value);
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const range = maxV - minV || 1;
+
+      const getX = (i) => padL + (i / (points.length - 1)) * (W - padL - padR);
+      const getY = (v) => H - padB - ((v - minV) / range) * (H - padT - padB);
+
+      let lineD = '';
+      points.forEach((p, i) => {
+        lineD += (i === 0 ? `M ${getX(i)} ${getY(p.value)}` : ` L ${getX(i)} ${getY(p.value)}`);
+      });
+
+      const areaD = `${lineD} L ${getX(points.length - 1)} ${H - padB} L ${getX(0)} ${H - padB} Z`;
+      const gradId = 'grad_' + containerId;
+
+      let circlesHtml = '';
+      points.forEach((p, i) => {
+        const x = getX(i);
+        const y = getY(p.value);
+        const tip = `${p.fullDate}: ${p.value} ${p.unit}`;
+        circlesHtml += `
+          <g style="cursor:pointer;" onclick="document.getElementById('${tooltipId}').textContent='${escapeAttr(tip)}'">
+            <circle cx="${x}" cy="${y}" r="12" fill="transparent" />
+            <circle cx="${x}" cy="${y}" r="4" fill="${strokeColor}" stroke="#0a0a0a" stroke-width="1.5" />
+            <text x="${x}" y="${y - 9}" fill="#ffffff" font-size="9" font-family="ui-monospace,monospace" text-anchor="middle" font-weight="600">${p.value}</text>
+            <text x="${x}" y="${H - 6}" fill="#71717a" font-size="8.5" text-anchor="middle">${p.label}</text>
+          </g>
+        `;
+      });
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="svg-chart">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#262626" stroke-width="1" stroke-dasharray="3" />
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#262626" stroke-width="1" />
+          <path d="${areaD}" fill="url(#${gradId})" />
+          <path d="${lineD}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          ${circlesHtml}
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       10. ZAKŁADKA HISTORIA (SIŁOWE + CARDIO, ROZWIJANIE, KONTYNUACJA, USUWANIE)
+       ========================================================================= */
+    function setHistoryFilter(f) {
+      uiState.historyFilter = f;
+      const pills = document.querySelectorAll('#history-filter-pills .filter-pill');
+      const map = ['all', 'strength', 'cardio'];
+      pills.forEach((p, i) => p.classList.toggle('active', map[i] === f));
+      renderHistoryView();
+    }
+
+    function renderHistoryView() {
+      const container = document.getElementById('history-list');
+      let items = [];
+
+      if (uiState.historyFilter === 'all' || uiState.historyFilter === 'strength') {
+        items = items.concat(db.history.map(w => ({ ...w, _kind: 'strength' })));
+      }
+      if (uiState.historyFilter === 'all' || uiState.historyFilter === 'cardio') {
+        items = items.concat(db.cardio.map(c => ({ ...c, _kind: 'cardio' })));
+      }
+
+      items.sort((a, b) => new Date(b.dateISO) - new Date(a.dateISO));
+
+      if (items.length === 0) {
+        container.innerHTML = '<div class="empty-state">Brak zapisanych sesji dla wybranego filtra.</div>';
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        if (item._kind === 'strength') {
+          const isComplete = item.status === 'Ukończony';
+          const exHtml = (item.exercises || []).map(ex => {
+            const doneSets = (ex.sets || []).filter(s => s.completed);
+            const exTon = doneSets.reduce((acc, s) => acc + (parseFloat(s.weight) || 0) * (parseInt(s.reps) || 0), 0);
+            const chips = (ex.sets || []).map((s, idx) => `
+              <span class="h-set-chip ${s.completed ? 'done' : ''}">
+                #${idx + 1}: ${s.completed ? `${s.weight || 0}kg × ${s.reps || 0}` : 'nieukończona'}
+              </span>
+            `).join('');
+            return `
+              <div class="h-ex-block">
+                <div class="h-ex-top">
+                  <span>${escapeHtml(ex.name)}</span>
+                  <span class="h-ex-ton">${Math.round(exTon)} kg</span>
+                </div>
+                <div class="h-sets-chips">${chips}</div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="history-card">
+              <div class="history-head" onclick="toggleHistoryBody('${item.id}')">
+                <div>
+                  <div class="history-title-row">
+                    <span class="history-title">${escapeHtml(item.planName)}</span>
+                    <span class="status-badge ${isComplete ? 'status-complete' : 'status-partial'}">${item.status || 'Ukończony'}</span>
+                  </div>
+                  <div class="history-date">${formatDatePL(item.dateISO)}</div>
+                </div>
+                <div class="history-right">
+                  <div class="history-ton">${(item.totalTonnage || 0).toLocaleString('pl-PL')} kg</div>
+                  <div class="history-sets">${item.completedSets || 0} / ${item.totalSets || 0} serii</div>
+                </div>
+              </div>
+              <div class="history-body" id="hbody-${item.id}">
+                ${exHtml || '<div class="empty-state">Brak ćwiczeń w tej sesji.</div>'}
+                <div class="history-actions">
+                  <button class="btn btn-primary btn-sm" style="flex:1;" onclick="resumeWorkoutFromHistory('${item.id}')">Kontynuuj / Edytuj</button>
+                  <button class="btn btn-danger btn-sm" onclick="promptDeleteHistory('strength', '${item.id}')">Usuń</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="history-card">
+              <div class="history-head" onclick="toggleHistoryBody('${item.id}')">
+                <div>
+                  <div class="history-title-row">
+                    <span class="history-title">${escapeHtml(item.activity)}</span>
+                    <span class="status-badge status-partial">Cardio</span>
+                  </div>
+                  <div class="history-date">${formatDatePL(item.dateISO)}</div>
+                </div>
+                <div class="history-right">
+                  <div class="history-ton">${item.durationMin} min</div>
+                  <div class="history-sets">${item.distanceKm > 0 ? `${item.distanceKm} km` : (item.kcal ? `${item.kcal} kcal` : 'Sesja cardio')}</div>
+                </div>
+              </div>
+              <div class="history-body" id="hbody-${item.id}">
+                <div style="padding:10px 0; font-size:13px; color:var(--text-muted); display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                  ${item.distanceKm > 0 ? `<div>Dystans: <strong style="color:#fff">${item.distanceKm} km</strong></div>` : ''}
+                  ${item.pace ? `<div>Tempo: <strong style="color:#fff">${item.pace}</strong></div>` : ''}
+                  ${item.speed ? `<div>Prędkość: <strong style="color:#fff">${item.speed}</strong></div>` : ''}
+                  ${item.hr ? `<div>Śr. tętno: <strong style="color:#fff">${item.hr} bpm</strong></div>` : ''}
+                  ${item.kcal ? `<div>Kalorie: <strong style="color:#fff">${item.kcal} kcal</strong></div>` : ''}
+                </div>
+                ${item.notes ? `<div style="font-size:12px; color:var(--text-muted); padding-bottom:8px;">Notatki: ${escapeHtml(item.notes)}</div>` : ''}
+                <div class="history-actions">
+                  <button class="btn btn-danger btn-sm btn-full" onclick="promptDeleteHistory('cardio', '${item.id}')">Usuń sesję cardio</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    function toggleHistoryBody(id) {
+      const el = document.getElementById('hbody-' + id);
+      if (el) el.classList.toggle('open');
+    }
+
+    function promptDeleteHistory(kind, id) {
+      showConfirm('Usunąć wpis?', 'Ten trening zostanie trwale usunięty z historii.', () => {
+        if (kind === 'strength') {
+          db.history = db.history.filter(w => w.id !== id);
+        } else {
+          db.cardio = db.cardio.filter(c => c.id !== id);
+        }
+        saveDB();
+        renderHistoryView();
+        renderCardioKPIs();
+        showToast('Usunięto wpis z historii');
+      });
+    }
+
+    /* =========================================================================
+       11. EKSPORT / IMPORT JSON I NARZĘDZIA POMOCNICZE
+       ========================================================================= */
+    function exportJSON() {
+      const dataStr = JSON.stringify(db, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `fbw_tracker_kopia_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `fbw-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      showToast('Pobrano kopię zapasową JSON');
     }
 
-    function importBackupJson(evt) {
-      const file = evt.target.files[0];
+    function importJSON(event) {
+      const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (parsed.plans || parsed.history) {
-            store = parsed;
-            saveAppStore();
-            loadAppStore();
-            closeModal('modal-settings');
-            alert('Kopia przywrócona pomyślnie!');
-          }
-        } catch(err) {
-          alert('Błąd w pliku JSON!');
+          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+          db = Object.assign(db, parsed);
+          ensureBuiltInPlans();
+          saveDB();
+          closeModal('modal-settings');
+          switchTab(uiState.currentTab);
+          showToast('Przywrócono dane z kopii JSON');
+        } catch (err) {
+          showToast('Błędny format pliku JSON');
         }
       };
       reader.readAsText(file);
+      event.target.value = '';
     }
 
-    function resetEntireApp() {
-      if (!confirm('Czy na pewno wyczyścić całą historię i powrócić do domyślnych planów FBW A i B?')) return;
-      localStorage.removeItem(STORAGE_KEY);
-      location.reload();
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadAppStore();
-      refreshTimerUI();
-    });
+    function escapeAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    window.addEventListener('DOMContentLoaded', initDB);
   </script>
 </body>
 </html>
